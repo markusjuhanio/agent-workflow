@@ -1,23 +1,41 @@
-# Handoff — end-of-session summary (HANDOFF in `~/agent-workflow/workflow.md`)
+# Handoff — the end-of-session message (HANDOFF in `~/agent-workflow/workflow.md`)
 
-Read this after the review step, before closing an implementation session. Write naturally in plain language (`~/agent-workflow/workflow.md` OWNER-CHAT and OWNER-TESTS apply — match the owner's chat language). No rigid key-value template.
+Read this after the review step, before writing the handoff. Plain words, ✗internal terms (gate, marker, hook). `~/agent-workflow/workflow.md` OWNER-CHAT and OWNER-TESTS apply.
 
-## Walkthrough
+End each implementation session with only these lines (chat, ≤~10 lines, blank lines not counted; one line per label, except Walkthrough: label line + 2–4 "- " lines, one per owner-visible change; empty labels omitted, ✗"none" lines; each line ≤~15 words, one clause; parentheses only for file names and the report link; Owner docs quotes and Test commands exempt from word/clause/parentheses limits; details → report):
 
-- **Small changes** (Direct, Fast, or small Medium): include a short 2–4 bullet summary of owner-visible changes directly in chat.
-- **Larger changes** (Planned or multi-file Medium): write a native Antigravity `walkthrough.md` artifact (`ArtifactMetadata` with `UserFacing: true`, `RequestFeedback: false`) covering what changed, verification results and any deviations from the plan, then point to the artifact in chat without repeating it. Include proof artifacts when they apply:
-  - **Architecture / flow diagram**: when the change alters data flow, module boundaries, or system structure, include a concise Mermaid diagram (before/after or flow) so the owner can verify the design without reading the diff.
-  - **Browser screenshots**: when the change affects a web UI that can be opened locally, verify the changed flow with the `browser` subagent and embed the screenshots in `walkthrough.md` (copied into the artifact directory first).
+```
+Status: ready to commit | committed and pushed | needs your decision | blocked: <reason>
 
-## What the handoff message includes
+Plan: <clickable link> (Planned and Medium tasks only)
 
-1. **Summary** — the short bullets (small change) or a brief note pointing to the `walkthrough.md` artifact (larger change).
-2. **Review result** (required — never skip) — short line showing it ran plus a clickable link to the report (match the chat language, e.g. `Change review: 2 rounds — [report](...)` or in Finnish `Katselmointi: 2 kierrosta — [raportti](...)`), or `skipped — tiny docs diff` when applicable. No finding counts needed in chat.
-3. **Owner docs** _(only if changed)_ — quote up to 2 changed sentences with `file:line`, or link `$SCRATCH/reports/owner-docs-<name>.md` when more changed.
-4. **Manual tests** _(only if any)_ — if `before commit` or unmarked steps remain, present the next step per `OWNER-TESTS` and end with `"Paste the output."` (hold the commit question until they pass). If only `after push` steps remain, note how many follow after the push.
-5. **Commit proposal** — when no `before commit` test is pending (and no open decision blocks it), show the exact commit message from `create-commit-msg` and end with one direct question asking to commit and push.
+Walkthrough:
+- <owner-visible change>
+- <owner-visible change>
+- <owner-visible change>
 
-## Special cases
+Change review: <rounds, result> (<report link>) | skipped — tiny docs diff
 
-- **Pre-approved task** (`~/agent-workflow/workflow.md` PRE-APPROVED): commit and push first, then send the handoff as a short status update with no closing question.
-- **One-commit finish**: when the task has a work-log entry and no Finalize check needs the owner — no `[ ]` left, no `after push` test, no deploy check, no outside verification pending — run `finalize-task` → One-commit finish before the commit so the finished entry rides in the same commit, and mention in the commit question that pushing ends the task. Confirm from `git status -sb` after pushing. Otherwise keep Finalize separate after commit, push and all owner checks pass.
+Test: <steps inline | N steps + plan link> (only if any)
+
+Owner docs: <quotes inline | N sentences changed + report link> (only if changed)
+
+Commit: <message>
+
+Work-log: <title line only> (only if any)
+
+<the next Test step before the commit per OWNER-CHAT/OWNER-TESTS + "Paste the output." — only when any remain>
+Commit with this message? (only when no Test step before the commit is pending; omitted on a pre-approved task)
+```
+
+Formatting: Status and the closing (question or pending owner action) are their own paragraphs; each label line its own paragraph (blank line between, ✗trailing spaces — terminal chat ignores markdown hard breaks); Walkthrough/Changes "- " lines directly under their label.
+
+- Plan: plan file link (LINKS), first label line.
+- Walkthrough: plain-English behavior, commands and docs that changed; file/function/test lists stay in the plan or report. Larger changes may point to a proof report `$SCRATCH/reports/walkthrough-<slug>.md` (link it) instead of packing detail into the bullets — the report carries what changed, verification results and deviations, plus proof artifacts when they apply: a Mermaid diagram for structure/flow changes (before/after or flow), screenshots for UI changes verified locally (e.g. via the browser preview).
+- Change review: a short line that it ran + report link (e.g. `Change review: 2 rounds — [report](...)`; match the chat language) — or `skipped — tiny docs diff` / `review not independent (no subagent)` when applicable; no finding counts needed in chat.
+- Test: >1 step and a plan → `N steps left` + link to the plan's "Manual Verification" (N = steps still to run); else steps inline; a step changed during the work says what and why; runnable as written (full path for scripts not on PATH, where to run; guided per OWNER-TESTS).
+- Owner docs: owner docs are written in the language `$PROJ/docs/ki/conventions.md` → Owner docs sets, and the owner reads that language — every changed sentence is quoted with file:line: up to 2 inline here, more in `$SCRATCH/reports/owner-docs-<name>.md` linked from the handoff.
+- Closing = single question: the open decision if any, else "Commit with this message?" — unless before-commit Test steps remain: then end with the next test message per OWNER-CHAT/OWNER-TESTS; the question only after all such steps passed. Pre-approved task (`~/agent-workflow/workflow.md` PRE-APPROVED) → no closing question; commit and push proceed first, then the handoff is status only with `Status: committed and pushed`.
+- Finalize merged into the commit question: when the task has a work-log entry and no Finalize check needs the owner — no `[ ]` left, no `after push` Test step, no deploy check, no outside verification pending — use `finalize-task` → One-commit finish before the commit so the finished entry rides in the same commit, then close with `Commit with this message? (Push ends the task.)`; after the push confirm from `git status -sb` and ask only when a Finalize check fails. Otherwise the Finalize question stays separate, at the very end after commit, push and every step passed (`finalize-task`).
+
+✗HANDOFF without the Change review line.

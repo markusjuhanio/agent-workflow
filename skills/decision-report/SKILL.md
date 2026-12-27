@@ -4,7 +4,6 @@ description: >-
   An expensive model makes a design decision once; a cheaper model plans and implements it later.
   Report only — no code, no plan, no implementation. Triggers: "decision report", "päätösraportti".
 ---
-
 # Decision Report
 
 Paths: per `~/agent-workflow/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log, reports, owner docs). Decision reports are durable, tracked docs: `$PROJ/docs/plans/decisions/<YYYY-MM-DD>-<slug>.md`.
@@ -20,7 +19,7 @@ Report only — no code changes, no plan file, no plan review, no implementation
 
 Write the report to the decisions path, plain language per OWNER-CHAT. Scheduled follow-up work is recorded in the work order.
 
-Draft mode — the owner adds "draft" (e.g. `/decision-report draft …`): write the report to `$SCRATCH/reports/decision-<slug>.md` instead, skip the change review, and do not commit.
+Draft mode — the owner adds "draft" (e.g. `/decision-report draft …`): write the report to `$SCRATCH/reports/decision-<slug>.md` instead, skip the change review, do not commit.
 
 ## Output Confirmation
 
@@ -33,4 +32,4 @@ Draft mode — the owner adds "draft" (e.g. `/decision-report draft …`): write
   - If a trade-off or mechanism is complex, explain it step by step with a short concrete example so the owner understands it at a glance without opening the report.
 - End with the handoff line:
   - Normal mode: "To implement: new session, cheaper model: implement decision <path>."
-  - Draft mode: "To finish: new session — review <path>, move it into place and commit."
+  - Draft mode: "To finish: new session, SWE-2 Flash Max: review <path>, move it into place and commit."

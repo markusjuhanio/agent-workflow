@@ -1,6 +1,0 @@
-{
-  "name": "agent-workflow",
-  "displayName": "Agent Setup",
-  "version": "1.0.0",
-  "description": "Rules, skills, review subagents and a git-safety hook that make the agent plan, verify and get an independent review before it says done."
-}

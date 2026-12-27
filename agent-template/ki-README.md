@@ -2,7 +2,7 @@
 
 ## Governance & Workflow
 
-- System instructions & prompt rules: `~/agent-workflow/rules/AGENTS.md` (loaded by the `agent-workflow` plugin)
+- System instructions & prompt rules: `~/agent-workflow/global-rules.md` (global rules, linked into Devin)
 - Development workflow & protocols: `~/agent-workflow/workflow.md`
 - Global conventions and project facts: [`conventions.md`](conventions.md)
 - Work state log: [`../work-log.md`](../work-log.md)

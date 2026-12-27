@@ -65,5 +65,5 @@ Project facts the rules and skills rely on. Skills read these sections by name: 
 
 Mistakes that have happened in this repo. `code-verifier` checks each line. Add a line when a new kind of mistake is found.
 
-- Agent-file layout (mode test `docs/ki/conventions.md` in the repo, `$PROJ`/`$SCRATCH` paths) is copied into `~/agent-workflow/workflow.md` ROOTS, `~/agent-workflow/rules/AGENTS.md` FLOW, `~/agent-workflow/scripts/archive-work-log.sh` and `~/agent-workflow/agent-template/SETUP.md` → change together.
+- Agent-file layout (mode test `docs/ki/conventions.md` in the repo, `$PROJ`/`$SCRATCH` paths) is copied into `~/agent-workflow/workflow.md` ROOTS, `~/agent-workflow/global-rules.md` FLOW, every skill preamble, `~/agent-workflow/scripts/review-gate.sh`, `~/agent-workflow/scripts/archive-work-log.sh` and `~/agent-workflow/agent-template/SETUP.md` → change together.
 - TODO

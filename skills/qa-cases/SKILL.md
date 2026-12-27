@@ -2,18 +2,17 @@
 name: qa-cases
 description: >-
   Turn a planned task's test material into a manual QA case list that pastes into Jira.
-  Triggers: "qa cases", "testitapaukset" — during or after a planned task.
+  Triggers: "qa cases", "testitapaukset" — during or after a planned task, before
+  Finalize deletes the plan.
 ---
-
 # QA Cases
 
-Paths: per `~/agent-workflow/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log, reports, owner docs). Plan file: the Antigravity plan artifact named under **Plan** in the newest `$PROJ/docs/work-log.md` entry.
+Paths: per `~/agent-workflow/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log, reports, owner docs). Plan file: the one named under **Plan** in the newest `$PROJ/docs/work-log.md` entry (native under `~/.devin/plans/`, fallback under `$SCRATCH/plans/`); reports: `$SCRATCH/reports/`.
 
-Input — read the plan artifact and the task's tests:
-
-- `Verification` → `Manual` → the positive cases
-- `Proposed Changes` (including limits and rollback notes) → more cases, and the edge of what is covered
-- `Verification` → `Automated` and the test files the change added → case ideas; a case that only repeats an automated test adds nothing for a manual run
+Input — read the plan file and the task's tests:
+- "Manual Verification" → the positive cases
+- Success Criteria and Limits → more cases, and the edge of what is covered
+- the plan's Automated Tests section and the test files the change added → case ideas; a case that only repeats an automated test adds nothing for a manual run
 
 No plan named in the work log → ask which task before writing.
 

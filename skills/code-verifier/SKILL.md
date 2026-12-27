@@ -16,19 +16,19 @@ Paths: per `~/agent-workflow/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work 
   - Backend or API code: input validation on every entry point, authentication and ownership checks (a user reaches only their own data), SQL and command injection, sessions, CSRF and CORS, secrets or personal data in logs, unhandled errors and promise rejections, new dependencies and the lock file.
   - Frontend code: XSS (raw HTML binding, bypassed sanitizing), secrets or tokens in browser storage or the bundle, subscriptions, listeners and timers that are never cleaned up, API errors that are not handled.
   - `docs/` and `*.md`: facts, duplicates and language (Repo Checklist), no code checks.
-- Under Checked (the report's "Checked Without Findings" section), list only what applies to the changed files, plus each `research` helper child you spawned. Do not list sections or checklist lines that do not apply, and do not explain why they do not apply.
+- Under Checked (the report's "Checked Without Findings" section), list only what applies to the changed files, plus each `scout` child you spawned. Do not list sections or checklist lines that do not apply, and do not explain why they do not apply.
 - Goal check first: the change does what the task goal asks, and nothing extra. For every input the goal names, trace the code path and test it where you can, including combinations and order of inputs (an early `exit` or `return` can skip a later check). A behavior you could only trace, not run, goes under Evidence as not reproduced, with the exact command for the owner.
 - Code that checks another file's output (test, validator, restore or health check): compare each expectation with the producing line (file:line). An expectation stricter than the source (required where the source writes it only if something exists and no consumer names it, non-empty where the source allows empty) → finding; a wholesale copy step names only its top folder. A check lowered (FAIL → note, or removed) on an unverified claim about the producer while a cited consumer needs it → finding. Copied knowledge without a Repo checklist line → finding (Low) (`~/agent-workflow/workflow.md` CODE: SOURCE-BOUND, COUPLING).
 - New output that does not fit its neighbours (a label longer than the `printf` field width, different case or separators) → finding (`~/agent-workflow/workflow.md` CODE: FIT). A KI or owner-docs file that names something the change touched but was neither updated nor listed in the plan's docs section → finding (Low).
 - New file in a new top-level folder, or away from its existing peers, without the owner's OK in the plan → finding (`~/agent-workflow/workflow.md` CODE: PLACEMENT).
 - "Is there a clearly simpler or more direct way to meet the same need? Does the change keep related logic together in dependency order, without extra layers or splits that no behavior need explains? Does it add a part only to compensate for another part?" → finding with the simpler way (`~/agent-workflow/workflow.md` CODE: SIMPLE).
-- **Structural "boring code" gate (fail on violation):** reject (fail) any code change that violates `~/agent-workflow/rules/AGENTS.md` CODE-STYLE:
+- **Structural "boring code" gate (fail on violation):** reject (fail) any code change that violates `~/agent-workflow/global-rules.md` CODE-STYLE:
   - **Control flow:** non-linear execution, missing upfront guard clauses, or nesting deeper than 2 levels.
   - **Abstractions:** helper functions or classes extracted for single-use logic without a clear, standalone responsibility; deep inheritance; or unnecessary wrapper layers.
   - **Explicitness:** hidden side effects, implicit global state, or "magic" that hides data flow or error handling instead of keeping them directly readable in place.
     Report every violation as a blocking finding (**Medium** or **High**, never `Style`), even when older untouched files in the repo break the same rule.
 - Does the change duplicate data or logic that already exists elsewhere in the repo (a list, a set of names, a format, a constant, a helper)? It must reuse the existing one; a second copy kept in sync by a Repo checklist line still counts as duplication → finding — unless reuse is not possible (a checker that must restate what another file produces; then `~/agent-workflow/workflow.md` CODE: COUPLING applies).
-- Changed plan manual verification steps (`Verification` → `Manual`) passed by the parent or relayed by the owner → each does what its check line says and runs as written (the PLAN-REVIEW check; `~/agent-workflow/planned-mode.md`).
+- Changed plan "Manual Verification" steps passed by the parent or relayed by the owner → each does what its check line says and runs as written (the PLAN-REVIEW check; `~/agent-workflow/planned-mode.md`).
 - Domain rules come from that domain's KI modules (`$PROJ/docs/ki/<domain>/`) and `$PROJ/docs/ki/conventions.md`. Do not invent conventions the KIs do not state.
 - A finding needs a changed line you read this session (file:line) and either a concrete way it goes wrong or the exact rule it breaks (such as the structural "boring code" gate or Repo checklist). No finding without both.
 - A finding must matter for the outcome: wrong or unsafe behavior, a command that does not do what it says, an unsupported claim, a broken rule, text the owner would misunderstand, or a clearly simpler way to meet the same need. Taste, style that no rule states, and rewording that changes nothing are not findings; do not report them and do not start a round for them. When unsure whether something is a finding, it is not one — decide once and move on; do not re-argue the same point.
@@ -45,7 +45,7 @@ Paths: per `~/agent-workflow/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work 
 
 2. **Context**: the newest `$PROJ/docs/work-log.md` entry (objective, files, git context) and the plan file it names — only when they belong to this task; a Fast-mode task has no entry or plan of its own, so the task goal passed in the prompt is the context then. Judge whether a change is intended against the goal, not against the log's claims.
 
-3. **Analyze**: read each changed file and its callers or neighbours. Split a large review into `research` helper children as `~/agent-workflow/agents/full-review.md` says (the `fast-review` profile never spawns children); give each the claim and its cited source, and re-read the cited lines yourself before writing a finding. Command and test runs stay with you. Look for bugs, regressions (changed interfaces with callers not updated, changed behavior that something depends on) and security problems, using the Ground rules list for this kind of code.
+3. **Analyze**: read each changed file and its callers or neighbours. Split a large review into `scout` children as `~/agent-workflow/agents/full-review.md` says (the `fast-review` profile never spawns children); give each the claim and its cited source, and re-read the cited lines yourself before writing a finding. Command and test runs stay with you. Look for bugs, regressions (changed interfaces with callers not updated, changed behavior that something depends on) and security problems, using the Ground rules list for this kind of code.
 
 4. **Repo checklist**:
    - Every line under `$PROJ/docs/ki/conventions.md` → Repo checklist (mistakes that have happened in this repo) that applies to the changed files
@@ -69,21 +69,17 @@ Paths: per `~/agent-workflow/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work 
    # Code Verification Findings
 
    ## Summary
-
    - Files analyzed: <files>
    - Critical: <n> | High: <n> | Medium: <n> | Low: <n> | Style: <n>
 
    ## Findings
-
    ### <severity>: <title>
-
    - **Location**: <file:line>
    - **Problem**: <what goes wrong, concretely>
    - **Evidence**: <Reproduced: command + output | Not reproduced: why, and how the owner can check>
    - **Fix**: <minimal fix>
 
    ## Checked Without Findings
-
    - <file or checklist point you went through> (facts only, no praise; this shows coverage)
    - Language: <owner-docs file>:<lines> (one line per changed owner-docs file; omit if none changed)
    ```
@@ -91,14 +87,16 @@ Paths: per `~/agent-workflow/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work 
    Severity: Critical = security hole, data loss, crash; High = major bug, regression, or severe structural rule violation (hidden state/side effects or convoluted flow hiding behavior); Medium = edge case, minor bug, or structural "boring code" gate violation (nesting > 2, missing upfront guards, unnecessary single-use abstraction/wrapper, deep inheritance, hidden magic); Low = docs, small quality issue; Style = naming or formatting only. Any structural gate violation fails the review. No findings → write "No issues found" and the Checked list.
 
 8. **Finish**:
-   - **Verifier subagent**: return only one line, e.g. `Change review #1: 4 findings (1 critical, 2 low, 1 style)` (#N is the round number) — counts by severity (critical, high, medium, low, style), zero counts left out (`Change review #2: no findings` when none); appended with ` · N helpers` for spawned children (left out at 0); stop here, the parent records the result.
-   - **Output Confirmation (standalone session)**:
-     - Keep the chat message compact per `~/agent-workflow/workflow.md` OWNER-CHAT. Full details, code snippets, `file:line` lists, and evidence stay in the `.md` report file.
-     - Report the finding counts by severity (or confirm none found).
-     - Link the findings file with a clickable `file://` path per LINKS.
-     - Highlight the top findings (and any non-trivial finding) in plain, everyday language without jargon (omit if none found):
-       - State what is wrong and why it matters.
-       - If a finding is complex, explain it step by step with a short concrete example so the owner understands it at a glance without opening the report.
-     - Run the `save-progress` skill to record the Verification Status (`finalize-task` later deletes the findings file).
+   - **Verifier subagent** → return only one line, e.g. `Change review #1: 4 findings (1 critical, 2 low, 1 style)` (#N is the round number) — counts by severity (critical, high, medium, low, style), zero counts left out (`Change review #2: no findings` when none); appended with ` · N scouts` for spawned children (left out at 0); stop here, the parent records the result.
+   - **Standalone session** → Output Confirmation below, then `~/agent-workflow/scripts/review-gate.sh --mark` (`DEVIN_PROJECT_DIR=<repo>` prefix when the reviewed files are in another repo).
 
-This skill checks only what the change introduced; existing bugs and reliability problems are for `scan-quality`, existing structural and architecture problems are for `scan-architecture`, and existing vulnerabilities are for `scan-vulnerabilities`. A finding the owner defers instead of fixing is recorded in the work order.
+   **Output Confirmation (standalone session)**:
+   - Keep the chat message compact per `~/agent-workflow/workflow.md` OWNER-CHAT. Full details, code snippets, `file:line` lists, and evidence stay in the `.md` report file.
+   - Report the finding counts by severity (or confirm none found).
+   - Link the findings file with a clickable `file://` path per LINKS.
+   - Highlight the top findings (and any non-trivial finding) in plain, everyday language without jargon (omit if none found):
+     - State what is wrong and why it matters.
+     - If a finding is complex, explain it step by step with a short concrete example so the owner understands it at a glance without opening the report.
+   - Run the `save-progress` skill to record the Verification Status (`finalize-task` later deletes the findings file).
+
+This skill checks only what the change introduced; existing quality problems are for `scan-quality`, existing structural and architecture problems are for `scan-architecture`, and existing vulnerabilities are for `scan-vulnerabilities`. A finding the owner defers instead of fixing is recorded in the work order.
