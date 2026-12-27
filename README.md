@@ -23,6 +23,7 @@ This repo adds process around the agent: written rules it must follow, skills fo
 | `global-rules.md` | Always-on rules injected into every session: evidence, honesty, verification, delegation, plain English, commit discipline. |
 | `workflow.md` | The runtime: how the agent reads context, logs work, reviews changes and talks to you. |
 | `planned-mode.md` | The full spec for Medium and Planned tasks: plan formats, complexity scoring, review checklist, approval pipeline. |
+| `planned-roles.md` | When Planned tasks use the `planner` and `executor` subagent profiles. |
 | `external-plan.md` | Entry point for executing a plan written outside this workflow (e.g. by another agent): skips plan authoring and plan review, runs the normal pipeline. |
 | `delegate.md` | Delegation mechanics and review-subagent spawn rules; read on demand, before the first tagged list or spawn of a session. |
 | `handoff.md` | The end-of-session handoff format; read on demand, after the review step. |
@@ -31,6 +32,8 @@ This repo adds process around the agent: written rules it must follow, skills fo
 | `agents/fast-review.md` | Profile for fast reviews of small low-risk changes and plans (pins `swe-2-1-low`). |
 | `agents/worker.md` | Profile for delegate chunks that write files or run commands (pins `swe-2-high`). |
 | `agents/scout.md` | Profile for read-only research subagents (pins `swe-2-high`). |
+| `agents/planner.md` | Profile for Planned-task plan drafts — research and planning only, no file writes (pins `swe-2-1-xhigh`). |
+| `agents/executor.md` | Profile for implementing one approved Planned-task plan — no design changes, commits, or owner questions (pins `swe-2-high`). |
 | `scripts/` | Enforcement and helper scripts, called by hooks or by the agent. |
 | `config/` | Canonical Devin hooks block, merged into `~/.config/devin/config.json` by `scripts/sync-devin-config.sh`. |
 | `agent-template/` | Templates and a guide for onboarding a new repository. |
@@ -56,9 +59,9 @@ Tasks follow one of four modes by scope and risk:
 - **Direct** — questions, or changes to docs and comments only. Fast path: narrow search first when search words are clear, answer, local checks, review, handoff.
 - **Fast** — small, local, reversible code or config edits: at most 5 files and 150 changed lines (test files not counted), never auth, secrets, permissions, data deletion or migration, server or deploy behavior, dependencies, or agent hooks. No plan file and no plan approval — but the same local checks, independent review and your commit approval. No work-log entry: the commit is the record. Fast uses narrow context: the files to edit, direct references, and only the conventions sections that apply.
 - **Medium** — low-risk code or config edits beyond Fast: at most 10 files and 400 changed lines (test files not counted), with the same risk exclusions. The agent writes a short plan: what changes, which files, how to test it, and the main risks. You approve the plan. Medium plans skip the independent plan-review subagent; a complexity score of 6-10 moves the task to Planned first. The final change review stays independent.
-- **Planned** — every other code or config change. The agent writes a full plan file first: what changes, why, risks, docs, couplings, and how you test it. In Devin Plan mode it uses the native plan file under `~/.devin/plans/` and the native approval view; otherwise it uses a fallback plan under `$SCRATCH/plans/` and asks in chat. A script validates the plan's structure, and an independent subagent reviews it (skipped for plans scored `Complexity: 1-3`).
+- **Planned** — every other code or config change. The agent writes a full plan file first: what changes, why, risks, docs, couplings, and how you test it. In Devin Plan mode it uses the native plan file under `~/.devin/plans/` and the native approval view; otherwise it uses a fallback plan under `$SCRATCH/plans/` and asks in chat. A script validates the plan's structure, and an independent subagent reviews it (skipped for plans scored `Complexity: 1-3`). For larger plans the main agent can use a `planner` profile for the first draft and an `executor` profile after your approval, as `planned-roles.md` defines.
 
-On approval a Medium or Planned task is implemented with its own checks, a second independent review (started by `code-reviewer`; `code-verifier` can run tests), and a short list of manual test steps. Independent read-only steps may share one message; dependent or risky steps stay one per message. A Fast task runs the same checks, review and commit approval without the plan. You approve the message; it commits. Server-side tests and deploys stay yours. Model choice stays yours too — nothing in the setup switches models; a stronger model plans and reviews more reliably, a lighter one answers questions faster.
+On approval a Medium or Planned task is implemented with its own checks, a second independent review (started by `code-reviewer`; `code-verifier` can run tests), and a short list of manual test steps. Independent read-only steps may share one message; dependent or risky steps stay one per message. A Fast task runs the same checks, review and commit approval without the plan. You approve the message; it commits. Server-side tests and deploys stay yours. The main session model stays yours; some subagent profiles pin their own models for focused work.
 
 ### 3. Skills
 
@@ -116,18 +119,19 @@ The work log is the session-to-session memory: objective, plan summary, evidence
 A planned task:
 
 ```
-request → full plan file → check-plan.sh → plan review (subagent)
-        → native plan approval, or "Approve the plan?" in chat → you approve
-        → implement → local checks → code-reviewer (subagent)
+request → context/planner draft when needed → plan file → check-plan.sh
+        → plan review (subagent) → native plan approval, or "Approve the plan?" in chat
+        → you approve → executor for final Complexity 4-10, else main agent
+        → local checks → code-reviewer (subagent)
         → your manual tests → commit (approved message) → push
         → after-push tests → finalize (work log + archive)
 ```
 
-A Medium task uses the same implementation path, but the plan is short and the plan-review subagent is skipped.
+A Medium task uses the same implementation path — the main agent implements it, with no planner or executor — but the plan is short and the plan-review subagent is skipped.
 
 A Fast task skips the plan steps: `request → edit → local checks → change review → commit approval → push`. Its commit is the record — no work-log entry.
 
-A plan written outside this workflow (e.g. by another agent via the Antigravity CLI) skips the plan steps only: hand Devin the plan file or paste it, and `external-plan.md` runs the normal implementation, review and test pipeline on it.
+A plan written outside this workflow (e.g. by another agent via the Antigravity CLI) skips the plan steps only: hand Devin the plan file or paste it, and `external-plan.md` runs the normal implementation, review and test pipeline on it. The main agent implements it unless you explicitly ask for another profile.
 
 You see two approval points on a Medium or Planned task — the plan and the commit message — plus test steps where only you can check (a phone, a server, a deploy). A Fast task asks only for the commit.
 
@@ -149,7 +153,7 @@ ln -sfn ~/agent-workflow/global-rules.md ~/.config/devin/AGENTS.md
 mkdir -p ~/.config/devin/skills
 for d in ~/agent-workflow/skills/*/; do ln -sfn "$d" ~/.config/devin/skills/; done
 
-# 4. Link the subagent profiles
+# 4. Link the subagent profiles (planner and executor included)
 mkdir -p ~/.config/devin/agents
 ln -sfn ~/agent-workflow/agents/*.md ~/.config/devin/agents/
 ```

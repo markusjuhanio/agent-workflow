@@ -8,9 +8,9 @@
   - Native approval: when `exit_plan_mode` is available, use it only after `check-plan.sh` passes and any required plan review is done. Do not ask "Approve the plan?" in chat first. The owner can review, edit or comment in the native plan view; the approved file content returned by the tool is the source of truth. When `exit_plan_mode` is not available, use the PLAN-CHAT fallback below.
   - Pre-approved: owner wrote "pre-approved" in the task prompt → `~/agent-workflow/workflow.md` PRE-APPROVED; the approval steps here count as done, reviews and owner tests still run.
   - Header: every plan carries a `Repo: <absolute path of the repo root>` line under the summary; a Medium plan also carries `Mode: Medium`. Paths in "Files to Modify" and "Docs to Update" are absolute.
-  - Complexity: every ready plan has a `Complexity: N/10 — <plain-English reason>` line near the top; the score covers execution risk and review risk, not effort alone. Guide: 1-3 isolated, low-risk change; 4-7 several modules, callers or moderate risk; 8-10 architecture, migration, broad coupling or high ambiguity. Planned scores 1-3 and every Medium plan skip the independent plan-review subagent — the agent runs the PLAN-REVIEW checklist itself, and the change review stays the only independent check. Planned scores 4-10 keep the independent plan review. A Medium plan scoring 6-10 becomes Planned before approval. The score controls review depth, not the session: after approval implementation continues in the session or environment the owner chose, unless the owner asks for a fresh session. Work that grows past its mode mid-implementation → stop and tell the owner.
+  - Complexity: every ready plan has a `Complexity: N/10 — <plain-English reason>` line near the top; the score covers execution risk and review risk, not effort alone. Guide: 1-3 isolated, low-risk change; 4-7 several modules, callers or moderate risk; 8-10 architecture, migration, broad coupling or high ambiguity. Planned scores 1-3 and every Medium plan skip the independent plan-review subagent — the agent runs the PLAN-REVIEW checklist itself, and the change review stays the only independent check. Planned scores 4-10 keep the independent plan review. A Medium plan scoring 6-10 becomes Planned before approval. It also selects implementation per `~/agent-workflow/planned-roles.md`: final Planned 4–10 uses `executor`, 1–3 uses the parent. After approval implementation continues in the chosen session unless asked for a fresh session. Work that grows past its mode mid-implementation → stop and tell the owner.
   - Context first: gather per SEARCH — `code_search`/grep locate the files and KI sections the task touches, read those sections; plan claims cite what was read (file:line). todo_write the gather first — survey chunks `delegate:`, the parent's citation reads `self:` (DELEGATE; the hook reminders engage only after a list exists) — and a broad describable survey chunk (find every X, map module Y) goes to a subagent per DELEGATE; the parent keeps the reads its claims cite.
-  - Plan author: the parent writes the plan draft and drives the pipeline itself: `check-plan.sh`, the review rounds, the approval, the owner conversation.
+  - Plan roles: read `~/agent-workflow/planned-roles.md` for Planned work; it defines planner/executor use. The parent writes the plan and drives checks, reviews, approval, and owner chat.
 
 ## Planned plan format
 
@@ -148,7 +148,7 @@ Format rules:
 
 ## Pipeline
 
-1. Write or update the plan.
+1. Write or update the plan per `planned-roles.md`.
 2. Run `~/agent-workflow/scripts/check-plan.sh <plan file>` until it prints `plan ok`.
 3. Run the plan review (PLAN-REVIEW; skipped for Medium plans and for `Complexity: 1-3`, whose checklist the agent runs itself).
 4. Add one top metadata line to the plan: `Plan review: N rounds (<report link>)`; for a skipped review use `Plan review: skipped — Medium mode` or `Plan review: skipped — Complexity 1-3`.
@@ -156,7 +156,7 @@ Format rules:
    - Native: call `exit_plan_mode`. If the owner edited the plan, follow the approved version exactly.
    - Fallback: show PLAN-CHAT and ask for approval.
 6. On approval: run `save-progress` (Plan approved, not started), then implement.
-7. Implement → local checks → review step (`~/agent-workflow/workflow.md` REVIEW) → update the plan's "Proposed Changes" and "Manual Verification" to what was built (each deviation one line; a changed Manual Verification step → the review also checks it does what its check line says and runs as written; the plan file stays until the owner confirms the tests passed) → OWNER-TESTS `before commit` → HANDOFF → on approval commit and push → OWNER-TESTS `after push` → the Finalize question (merged into the commit question when `~/agent-workflow/handoff.md` allows).
+7. Implement per `planned-roles.md` → local checks → review step (`~/agent-workflow/workflow.md` REVIEW) → update the plan's "Proposed Changes" and "Manual Verification" to what was built (each deviation one line; a changed Manual Verification step → the review also checks it does what its check line says and runs as written; the plan file stays until the owner confirms the tests passed) → OWNER-TESTS `before commit` → HANDOFF → on approval commit and push → OWNER-TESTS `after push` → the Finalize question (merged into the commit question when `~/agent-workflow/handoff.md` allows).
 
 ## PLAN-REVIEW
 
