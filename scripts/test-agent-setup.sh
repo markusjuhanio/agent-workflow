@@ -341,7 +341,7 @@ printf '%s' "$OUT" | grep -q 'no matching subagent spawn' || fail "delegate-spaw
 SID=test-delegate-review
 TODO_PENDING='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"delegate: independent review of the diff","status":"in_progress"}]},"tool_response":{"success":true}}'
 run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$TODO_PENDING"
-REVIEW_CALL='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"run_subagent","tool_input":{"title":"P1 round 1","profile":"full-review"},"tool_response":{"success":true}}'
+REVIEW_CALL='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"run_subagent","tool_input":{"title":"P1 round 1","profile":"auditor"},"tool_response":{"success":true}}'
 run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$REVIEW_CALL"
 TODO_DONE='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"delegate: independent review of the diff","status":"completed"}]},"tool_response":{"success":true}}'
 run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$TODO_DONE"

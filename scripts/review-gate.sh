@@ -234,10 +234,10 @@ fi
 
 "$HOME/agent-workflow/scripts/lint-rules.sh" >&2
 
-step=reviewer
+step=docs-review
 while IFS= read -r line; do
   rel=${line#*$'\t'}
-  case "$rel" in docs/*|*.md) ;; *) step=code-reviewer ;; esac
+  case "$rel" in docs/*|*.md) ;; *) step=code-review ;; esac
 done <<EOF
 $PEND
 EOF

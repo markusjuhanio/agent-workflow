@@ -117,7 +117,7 @@ Paths: per `~/agent-workflow/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work 
      ```
 
 8. **Review the Report**:
-   - Before output, review the report independently per `~/agent-workflow/delegate.md` SUBAGENT-REVIEW: spawn `full-review` (never `fast-review`) in the background (title `scan round N`; write "Scan review #N running." first; no subagent → check it yourself + note "review not independent (no subagent)").
+   - Before output, review the report independently per `~/agent-workflow/delegate.md` SUBAGENT-REVIEW: spawn `auditor` (never `inspector`) in the background (title `scan round N`; write "Scan review #N running." first; no subagent → check it yourself + note "review not independent (no subagent)").
    - Give it the round number, the report path, output path `$SCRATCH/reports/quality-scan-review.md`, and this check: each finding's cited file:line must support its Evidence, Code Reference and severity per `~/agent-workflow/skills/scan-quality/SKILL.md` (its Noise filter, Low/Info restraint, Scope boundaries, Severity Guidelines); a claim that fails or a finding the filter rejects → finding with file:line + minimal fix (fix or drop the entry); "Controls Confirmed" must hold at their file:line; what it cannot confirm → Unverified + the confirming command. It returns one line `Scan review #N: <findings by severity>`.
    - Resolve each finding; later rounds resume the same subagent with the round number + updated report path. Until a clean round → `~/agent-workflow/scripts/review-gate.sh --mark`.
 

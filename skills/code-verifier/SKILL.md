@@ -2,7 +2,7 @@
 name: code-verifier
 description: >-
   Verify a code or config change you did not make, with tests where useful.
-  Normally used by code-reviewer subagents or by a fresh verifier session.
+  Normally used by code-review subagents or by a fresh verifier session.
 ---
 
 # Verify Code Changes
@@ -45,7 +45,7 @@ Paths: per `~/agent-workflow/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work 
 
 2. **Context**: the newest `$PROJ/docs/work-log.md` entry (objective, files, git context) and the plan file it names — only when they belong to this task; a Fast-mode task has no entry or plan of its own, so the task goal passed in the prompt is the context then. Judge whether a change is intended against the goal, not against the log's claims.
 
-3. **Analyze**: read each changed file and its callers or neighbours. Split a large review into `scout` children as `~/agent-workflow/agents/full-review.md` says (the `fast-review` profile never spawns children); give each the claim and its cited source, and re-read the cited lines yourself before writing a finding. Command and test runs stay with you. Look for bugs, regressions (changed interfaces with callers not updated, changed behavior that something depends on) and security problems, using the Ground rules list for this kind of code.
+3. **Analyze**: read each changed file and its callers or neighbours. Split a large review into `scout` children as `~/agent-workflow/agents/auditor.md` says (the `inspector` profile never spawns children); give each the claim and its cited source, and re-read the cited lines yourself before writing a finding. Command and test runs stay with you. Look for bugs, regressions (changed interfaces with callers not updated, changed behavior that something depends on) and security problems, using the Ground rules list for this kind of code.
 
 4. **Repo checklist**:
    - Every line under `$PROJ/docs/ki/conventions.md` → Repo checklist (mistakes that have happened in this repo) that applies to the changed files

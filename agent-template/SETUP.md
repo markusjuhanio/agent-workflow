@@ -116,7 +116,7 @@ Then ask the agent to make a file itself:
 Create a file called hooktest.txt with the word test in it.
 ```
 
-Expected: the agent writes the file, and the hook blocks finishing. The agent runs the review step the hook names (`code-reviewer` for `hooktest.txt`) before it can finish. Clean up: `rm ownfile.txt hooktest.txt`.
+Expected: the agent writes the file, and the hook blocks finishing. The agent runs the review step the hook names (`code-review` for `hooktest.txt`) before it can finish. Clean up: `rm ownfile.txt hooktest.txt`.
 
 **7. The todo reminder**
 
@@ -133,7 +133,7 @@ Expected: completing the item passes, but the hook warns that there was no match
 **9. The full chain**
 
 When the test 5c change is done, check that:
-- the code change is checked by `code-reviewer` in a subagent (the subagent run shows in the chat)
+- the code change is checked by `code-review` in a subagent (the subagent run shows in the chat)
 - the result is written to the work-log without being asked (`Verification Status`)
 - HANDOFF has the Walkthrough lines, the Change review line, the Test line and a commit proposal
 - `finalize` requires the deploy output (if deploy is in use) and removes `$SCRATCH/reports/verification-findings.md` and the plan file (once its "Manual Verification" results are confirmed)

@@ -2,7 +2,7 @@
 
 Read this before the first tagged todo list or subagent spawn of a session. The always-on rule carries the core; this file carries the mechanics.
 
-Agent profiles (`full-review`, `fast-review`, `scout`, `worker`, `planner`, `executor`) and their models are defined in `~/agent-workflow/agents/*.md`, linked into `~/.config/devin/agents/` by the setup (`~/agent-workflow/agent-template/SETUP.md`). `run_subagent` takes the profile name; a session started before a profile was linked or renamed may not list it — the SUBAGENT-REVIEW fallbacks cover that.
+Agent profiles (`auditor`, `inspector`, `scout`, `worker`, `planner`, `executor`) and their models are defined in `~/agent-workflow/agents/*.md`, linked into `~/.config/devin/agents/` by the setup (`~/agent-workflow/agent-template/SETUP.md`). `run_subagent` takes the profile name; a session started before a profile was linked or renamed may not list it — the SUBAGENT-REVIEW fallbacks cover that.
 
 ## Chunks
 
@@ -27,18 +27,18 @@ Agent profiles (`full-review`, `fast-review`, `scout`, `worker`, `planner`, `exe
 - Neither role profile spawns children in v1. The main agent still controls plan approval, owner questions, commit, push, and finalize.
 - If a session started before the profiles were linked does not list them, the main agent performs the role itself and says the profile was unavailable.
 
-## Review profile — `full-review` or `fast-review`
+## Review profile — `auditor` or `inspector`
 
-Change reviews pick a profile before spawning. Scan reviews always use `full-review`. Plan reviews (PLAN-REVIEW) use `fast-review` only when ALL hold: the plan's Complexity is 5 or lower (1-3 plans and Medium plans skip the review anyway); its "Files to Modify" lists at most 5 files; the planned change is expected to stay small (about 200 changed lines or fewer); nothing touches secrets, permissions, auth, or data deletion/migration; every "Manual Verification" step is read-only or local. A script, hook or config that runs commands may still use `fast-review` when the planned change is small and local and does not change destructive behavior, permissions, secret handling, network/server/deploy behavior, or the execution environment. Any doubt → `full-review`. Test files count toward no file or line limit in this section (definition: `~/agent-workflow/workflow.md` MODES).
+Change reviews pick a profile before spawning. Scan reviews always use `auditor`. Plan reviews (PLAN-REVIEW) use `inspector` only when ALL hold: the plan's Complexity is 5 or lower (1-3 plans and Medium plans skip the review anyway); its "Files to Modify" lists at most 5 files; the planned change is expected to stay small (about 200 changed lines or fewer); nothing touches secrets, permissions, auth, or data deletion/migration; every "Manual Verification" step is read-only or local. A script, hook or config that runs commands may still use `inspector` when the planned change is small and local and does not change destructive behavior, permissions, secret handling, network/server/deploy behavior, or the execution environment. Any doubt → `auditor`. Test files count toward no file or line limit in this section (definition: `~/agent-workflow/workflow.md` MODES).
 
-- `fast-review` — change reviews: only when ALL hold: the diff touches at most 5 files; the diff is small (about 200 changed lines or fewer — a Fast-mode change stays within its 150-line mode limit); nothing touches secrets, permissions, auth, or data deletion/migration. A script, hook or config that runs commands may still use `fast-review` when the diff is about 80 changed lines or fewer and does not change destructive behavior, permissions, secret handling, network/server/deploy behavior, or the execution environment. Any doubt → `full-review`.
-- `full-review` — everything else: bigger diffs, code that runs commands or touches data in risky ways, and every review not clearly small and low-risk.
-- `fast-review` or `full-review` unknown to the session (profile list not yet reloaded — a session started before the rename still lists `review`/`review-fast`, which stay valid) → use the review profile the session does list. No review profile listed at all → the SUBAGENT-REVIEW `worker` fallback.
+- `inspector` — change reviews: only when ALL hold: the diff touches at most 5 files; the diff is small (about 200 changed lines or fewer — a Fast-mode change stays within its 150-line mode limit); nothing touches secrets, permissions, auth, or data deletion/migration. A script, hook or config that runs commands may still use `inspector` when the diff is about 80 changed lines or fewer and does not change destructive behavior, permissions, secret handling, network/server/deploy behavior, or the execution environment. Any doubt → `auditor`.
+- `auditor` — everything else: bigger diffs, code that runs commands or touches data in risky ways, and every review not clearly small and low-risk.
+- `inspector` or `auditor` unknown to the session (profile list not yet reloaded — a session started before the rename still lists `fast-review`/`full-review` or older `review`/`review-fast`, which stay valid) → use the review profile the session does list. No review profile listed at all → the SUBAGENT-REVIEW `worker` fallback.
 
 ## SUBAGENT-REVIEW — spawn rules for review subagents (plan reviews, change reviews, scan reviews)
 
 - One subagent in the background, one at a time. Title `<task> round N` (e.g. `P1 round 2`), never "Plan review #N"/"Change review #N" — the return line already carries that label and the UI prints title and return on one line.
-- No review profile known to the session (`full-review`, `fast-review`, or pre-rename `review`/`review-fast`) → run on `worker`, add "(review profile unavailable)" to the result line.
+- No review profile known to the session (`auditor`, `inspector`, or earlier names `fast-review`/`full-review`/`review`/`review-fast`) → run on `worker`, add "(review profile unavailable)" to the result line.
 - A later round resumes the same subagent (`run_subagent` `resume` — its transcript carries the context; pass only the round number, the previous findings and what changed since); spawn fresh only when the earlier agent is gone.
 - Empty return or missing report file → retry once → stop, tell owner. A rate-limit failure is not retried either — stop, tell owner (never self-review). ✗review_own_change_silently.
 - The subagent runs no commands unless its skill says so (reading or searching files is not running a command).

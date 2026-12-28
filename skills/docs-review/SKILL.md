@@ -1,13 +1,13 @@
 ---
-name: reviewer
+name: docs-review
 description: >-
   Independent subagent review of a change before telling the owner the work is done.
   Use for docs or *.md-only changes when ~/agent-workflow/workflow.md REVIEW requires
   a review (it exempts tiny docs diffs), before HANDOFF, or when the owner asks.
-  Code and config changes use code-reviewer instead.
+  Code and config changes use code-review instead.
 ---
 
-# Reviewer
+# Docs Review
 
 Paths: per `~/agent-workflow/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log, reports, owner docs).
 
@@ -23,7 +23,7 @@ The point is independence: the reviewer gets the goal and the changed files, not
    - raw git output the reviewer cannot get itself: `git log --oneline -30` (code repo), and, for each commit hash the changed files mention (e.g. in a work-log entry), `git show --stat --format='%h %ci %s' <hash>`. Paste the output as is, without comments.
    - the changed plan "Manual Verification" steps and the plan file path — only when a plan file's test steps changed during the work (plan files are git-ignored, so they never appear in the diff)
    - Do not pass your plan, explanations or conclusions.
-2. If the tool supports subagents, start one subagent in the background, one at a time (in Devin: the profile the Review profile section of `~/agent-workflow/delegate.md` selects — `full-review` or `fast-review`; spawn rules `~/agent-workflow/delegate.md` SUBAGENT-REVIEW — a missing report file means retry once, then stop and tell the owner) with the task goal, the review round number, the changed file list, the diff file's path (`$SCRATCH/reports/review.diff`), the git output, the changed plan "Manual Verification" steps and plan path (only when any changed), the previous round's findings (later rounds only), the report file's absolute path (`$SCRATCH/reports/review-<slug>.md` resolved) and the Reviewer prompt below, word for word. A later round may instead resume the previous round's subagent (run_subagent `resume`) with the same inputs.
+2. If the tool supports subagents, start one subagent in the background, one at a time (in Devin: the profile the Review profile section of `~/agent-workflow/delegate.md` selects — `auditor` or `inspector`; spawn rules `~/agent-workflow/delegate.md` SUBAGENT-REVIEW — a missing report file means retry once, then stop and tell the owner) with the task goal, the review round number, the changed file list, the diff file's path (`$SCRATCH/reports/review.diff`), the git output, the changed plan "Manual Verification" steps and plan path (only when any changed), the previous round's findings (later rounds only), the report file's absolute path (`$SCRATCH/reports/review-<slug>.md` resolved) and the Reviewer prompt below, word for word. A later round may instead resume the previous round's subagent (run_subagent `resume`) with the same inputs.
 3. No subagent support: do the review yourself with the Reviewer prompt, and write in HANDOFF "review not independent (no subagent)".
 4. Record the review: `~/agent-workflow/scripts/review-gate.sh --mark` — prefix `DEVIN_PROJECT_DIR=<repo>` when the reviewed files are in a repo other than the cwd repo (the Stop block names each pending repo) — (the Stop hook then lets you finish). Edit any file after this → review again.
 5. The reviewer writes its report to `$SCRATCH/reports/review-<slug>.md` itself and returns one line (findings by severity); link the report from HANDOFF per LINKS (`~/agent-workflow/workflow.md` OWNER-CHAT). A finding the owner defers instead of fixing is recorded in the work order. Do not show the review output in chat, not even as a summary of findings or checked files — the running and result status lines excepted (`~/agent-workflow/workflow.md` OWNER-CHAT); chat gets those plus HANDOFF's one-line Change review and the link. Do not argue with a finding; if you disagree, put it in HANDOFF's open-decision question with file:line evidence.
@@ -33,7 +33,7 @@ The point is independence: the reviewer gets the goal and the changed files, not
 You review a change you did not make. You get the task goal, the changed files and the diff. Review the diff, not the whole files: read unchanged parts only where the change depends on them or must stay consistent with them (a renamed term, a cited line, a section the change refers to). In a later round you get the previous findings and the refreshed diff: check that each finding is fixed and that the edits since the last round added no new problem. You did not see the reasoning behind the change, so do not assume it was right. Read-only: do not edit anything except the report file.
 
 Rules:
-- Split a large review into `scout` children as `~/agent-workflow/agents/full-review.md` says (the `fast-review` profile never spawns children); give each the claim and its cited source, and re-read the cited lines yourself before writing it as a finding.
+- Split a large review into `scout` children as `~/agent-workflow/agents/auditor.md` says (the `inspector` profile never spawns children); give each the claim and its cited source, and re-read the cited lines yourself before writing it as a finding.
 - Every finding must be backed by a file you read: give file:line. If you cannot confirm something from the files, list it under Unverified, not as a finding.
 - No praise, no softening, no summary of what the change does. If nothing is wrong, write "no issues found" and list what you checked.
 - Do not suggest broad rewrites. One minimal fix per finding.
