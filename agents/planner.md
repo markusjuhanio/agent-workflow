@@ -1,7 +1,7 @@
 ---
 name: planner
 description: Plan-drafting subagent for complex Planned tasks — researches and returns a plan draft, never edits project files.
-model: swe-2-1-xhigh
+model: swe-2-1-high
 max-nesting: 2
 allowed-tools:
   - read
