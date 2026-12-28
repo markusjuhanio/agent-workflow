@@ -14,7 +14,7 @@ Agent profiles (`auditor`, `inspector`, `scout`, `worker`, `planner`, `executor`
 - Do not delegate broad surveys of files the parent will edit — files the parent must read for editing stay out of the scout's survey — one-entry reads the parent needs anyway, or chunks that overlap `self:` work.
 - Chunks split by input, no overlap between `self:` and `delegate:` — the parent re-reads a surveyed source only for what its plan or report will cite: a broad describable survey (find every X, map what changes) spawns in the background at once, the write waits for its inputs; the subagent reads its own sources — ✗reading them in the main agent "to check".
 - While children run, continue independent work. When none remains, use one blocking wait instead of repeated polling.
-- `scout`, `worker`, `planner`, and `executor` never spawn children. Review-profile helper children (spawns by a review subagent, not the parent) use `extra:` titles — they are helpers, never chunk funding.
+- `scout`, `worker`, and `executor` never spawn children. `planner` spawns `scout` helpers only, per `~/agent-workflow/agents/planner.md`. Helper children spawned by a subagent (review profiles, `planner`) use `extra:` titles — they are helpers, never chunk funding.
 - Context getting full → spawn automatically for whatever describable work remains (review, scan, update); the agent judges.
 - Run subagents in the background by default; foreground only when the next step needs the result or a tool approval.
 - Never more than 9 subagents running at the same time — count the ones still running; at 9, wait for one to finish before spawning the next.
@@ -24,7 +24,7 @@ Agent profiles (`auditor`, `inspector`, `scout`, `worker`, `planner`, `executor`
 
 - `planner` and `executor` are role profiles for the Planned-task pipeline in `~/agent-workflow/planned-roles.md`, not general chunk profiles.
 - `planner` is read-only research and plan-draft work; `executor` implements one approved plan.
-- Neither role profile spawns children in v1. The main agent still controls plan approval, owner questions, commit, push, and finalize.
+- `planner` may spawn `scout` helpers for research per its profile; `executor` spawns nothing. The main agent still controls plan approval, owner questions, commit, push, and finalize.
 - If a session started before the profiles were linked does not list them, the main agent performs the role itself and says the profile was unavailable.
 
 ## Review profile — `auditor` or `inspector`

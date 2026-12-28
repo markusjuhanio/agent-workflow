@@ -28,7 +28,8 @@ owner tests, commit, and handoff.
 - Planner input: task goal, repo root, mode, constraints, provisional
   complexity, and any scout findings. Planner output: plan draft, open
   questions, unverified items, and sources. The planner never writes the
-  official plan file.
+  official plan file. The planner may spawn its own `scout` helpers for
+  follow-up research while drafting (`agents/planner.md`).
 - The main agent is the only plan writer. It uses `write_plan` when available
   or the single fallback plan file. It verifies the cited lines for claims it
   adopts.
