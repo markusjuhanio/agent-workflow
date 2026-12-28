@@ -14,7 +14,7 @@ Walkthrough:
 - <owner-visible change>
 - <owner-visible change>
 
-Change review: <rounds, result> (<report link>) | skipped — tiny docs diff
+Change review: <rounds, result> (<report link>) | skipped — small diff
 
 Test: <steps inline | N steps + plan link> (only if any)
 
@@ -32,7 +32,7 @@ Formatting: Status and the closing (question or pending owner action) are their 
 
 - Plan: plan file link (LINKS), first label line.
 - Walkthrough: plain-English behavior, commands and docs that changed; file/function/test lists stay in the plan or report. Larger changes may point to a proof report `$SCRATCH/reports/walkthrough-<slug>.md` (link it) instead of packing detail into the bullets — the report carries what changed, verification results and deviations, plus proof artifacts when they apply: a Mermaid diagram for structure/flow changes (before/after or flow), screenshots for UI changes verified locally (e.g. via the browser preview).
-- Change review: a short line that it ran + report link (e.g. `Change review: 2 rounds — [report](...)`; match the chat language) — or `skipped — tiny docs diff` / `review not independent (no subagent)` when applicable; no finding counts needed in chat.
+- Change review: a short line that it ran + report link (e.g. `Change review: 2 rounds — [report](...)`; match the chat language) — or `skipped — small diff` / `review not independent (no subagent)` when applicable; no finding counts needed in chat.
 - Test: >1 step and a plan → `N steps left` + link to the plan's "Manual Verification" (N = steps still to run); else steps inline; a step changed during the work says what and why; runnable as written (full path for scripts not on PATH, where to run; guided per OWNER-TESTS).
 - Owner docs: owner docs are written in the language `$PROJ/docs/ki/conventions.md` → Owner docs sets, and the owner reads that language — every changed sentence is quoted with file:line: up to 2 inline here, more in `$SCRATCH/reports/owner-docs-<name>.md` linked from the handoff.
 - Closing = single question: the open decision if any, else "Commit with this message?" — unless before-commit Test steps remain: then end with the next test message per OWNER-CHAT/OWNER-TESTS; the question only after all such steps passed. Pre-approved task (`~/agent-workflow/workflow.md` PRE-APPROVED) → no closing question; commit and push proceed first, then the handoff is status only with `Status: committed and pushed`.

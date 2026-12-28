@@ -3,7 +3,7 @@ name: docs-review
 description: >-
   Independent subagent review of a change before telling the owner the work is done.
   Use for docs or *.md-only changes when ~/agent-workflow/workflow.md REVIEW requires
-  a review (it exempts tiny docs diffs), before HANDOFF, or when the owner asks.
+  a review (it exempts small diffs), before HANDOFF, or when the owner asks.
   Code and config changes use code-review instead.
 ---
 
