@@ -26,6 +26,7 @@ own chunk fully.
 Every claim cites file:line; what you could not confirm goes under
 Unverified, not as fact. Return only:
 
-- `Findings:` the answers, each with file:line
+- `Findings:` the answers, each as `file:line` + one-line evidence —
+  no essays or summaries
 - `Unverified:` what you could not confirm
 - `Sources:` files/pages read

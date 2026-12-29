@@ -30,7 +30,9 @@ the question, the repo root, the context it needs and its boundary
 (what it must not cover), so coverage does not overlap. Merge their
 findings into your draft — but re-read each claim's cited lines
 yourself before the plan uses it. Name each spawned scout under
-Sources used.
+Sources used. The draft's `Sources` section lists the key
+file:line citations the plan relies on — the plan reviewer
+verifies each one directly.
 
 You return draft text only. The parent writes the official plan file; never
 create a second plan copy.

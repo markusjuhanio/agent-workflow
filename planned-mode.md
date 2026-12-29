@@ -64,6 +64,10 @@ Use this order. The owner part ends at the horizontal rule; keep it short and ea
 - [NEW] [file basename](file:///absolute/path) — what it adds
 - [DELETE] [file basename](file:///absolute/path) — why it is removed
 
+### Sources
+
+- Key `file:line` citations the plan relies on.
+
 ### Docs to Update
 
 - Every affected KI module and owner-docs file, or `none — <reason>`.
@@ -87,33 +91,9 @@ Use this order. The owner part ends at the horizontal rule; keep it short and ea
 
 ## Medium plan format
 
-Use this shorter order. It keeps owner approval and test planning, but leaves out the full plan's separate docs, coupling and success sections. A docs file that changes is listed under "Files to Modify". A Medium plan must include the top line `Mode: Medium` near `Repo:` and `Complexity:`.
+Use this shorter order. It keeps owner approval and test planning, but leaves out the full plan's separate docs, coupling and success sections. The owner part is identical to the full format's — copy its Description, User Review Required, Proposed Changes and Verification Plan sections verbatim, then the `---` rule. A docs file that changes is listed under "Files to Modify". A Medium plan must include the top line `Mode: Medium` near `Repo:` and `Complexity:`.
 
 ```markdown
-## Description
-
-- 1–3 short sentences in plain English: what the change does and why — the owner gets the point at a glance before any detail. No file names, function names or internal terms (OWNER-CHAT rules apply).
-
-## User Review Required
-
-- Only questions, breaking changes, trade-offs or risks the owner must weigh.
-- Omit this whole section when there are none.
-
-## Proposed Changes
-
-- 2–5 short bullets: what changes, why, and the owner-visible risk or rollback.
-
-## Verification Plan
-
-### Manual Verification
-
-- Owner tests after implementation, in order; only tests the agent cannot run itself.
-- Each step: what it checks + where (Mac or server), one command in a code block, expected result.
-- Mark each step `before commit` or `after push`; a read-only step that does not depend on another step may also be marked `independent`.
-- None → `Nothing to test: <reason>`.
-
----
-
 ## Agent Implementation Details
 
 ### Implementation Steps
@@ -143,6 +123,7 @@ Format rules:
 - The owner part must explain the change in plain English before any technical detail. It must say what problem exists, what will change, what the result will be, what will not change, and what the owner must do. Explain technical terms in a few words. If the owner cannot tell what breaks, what he must do, or what stays the same, the plan is not ready.
 - "Description" is required and comes first in the owner part, before "User Review Required" — `check-plan.sh` enforces the section. It is the one-glance version: 1–3 plain-English sentences, no file names or internal terms.
 - "Files to Modify" groups files by area with a bold label. Each file line has the exact shape `- [TAG] [basename](file:///absolute/path) — change`, tagged `[NEW]`, `[MODIFY]` or `[DELETE]`; a `[NEW]` line that intentionally creates a missing parent ends with `(create parent)`. Encode spaces in the file URL as `%20`.
+- "Sources" lists the key `file:line` citations the plan relies on (the reviewer verifies each; searches only for claims without one).
 - Docs to update in a full Planned plan: grep the KIs and owner docs for every name the change touches — commands, scripts, files, settings, warnings — and list each file with a hit as "update" or "no change: <reason>". A Medium plan lists changed docs directly under "Files to Modify".
 - A plan that adds a part to work around another names the simpler alternative and why not. A task naming a decision report follows its recommendation, says where it deviates and why. ✗hide a gap by leaving it out.
 
@@ -160,9 +141,9 @@ Format rules:
 
 ## PLAN-REVIEW
 
-Plan review, after `check-plan.sh` prints `plan ok`, before approval — skipped for Medium plans and for plans marked `Complexity: 1-3` (the agent runs this checklist itself, no subagent). Subagent (Devin: the profile the Review profile section of `~/agent-workflow/delegate.md` selects — `auditor` or `inspector` when the plan-review conditions there hold; spawn rules `~/agent-workflow/delegate.md` SUBAGENT-REVIEW) gets only the task goal, round number and plan file; reads the repo itself.
+Plan review, after `check-plan.sh` prints `plan ok`, before approval — skipped for Medium plans and for plans marked `Complexity: 1-3` (the agent runs this checklist itself, no subagent). Subagent (Devin: the profile the Review profile section of `~/agent-workflow/delegate.md` selects — `auditor` or `inspector` when the plan-review conditions there hold; spawn rules `~/agent-workflow/delegate.md` SUBAGENT-REVIEW) gets the task goal, round number, plan file and `Sources` section; verifies each cited line, searching only for claims without a citation. Efficiency rules per its profile (`agents/auditor.md`/`inspector.md`): batch reads, cited line ranges only, touched files plus direct callers, stop when every check is done.
 
-Helpers: a large plan — `Complexity: 6+` or more than ~8 files in "Files to Modify" — gets scout splitting by default: when the plan's factual claims split into independent claim groups (per Files to Modify area or claim cluster), the reviewer spawns one `scout` child per group (at most 9; `~/agent-workflow/delegate.md` Chunks helper children — `extra:` title, background), each with its claims and cited sources. Splitting is skipped only when the reviewer states a short reason in the report why it would not help. It keeps the plan-level checks itself (owner part, Proposed Changes match, Manual Verification, duplication) and re-reads each claim's cited lines before writing it as a finding. Any other plan is checked by the reviewer alone.
+Helpers: a large plan — `Complexity: 7+`, more than ~8 files in "Files to Modify", or no `Sources` section — gets scout splitting by default (`auditor` reviews only; `inspector` never spawns children): when the plan's factual claims split into independent claim groups (per Files to Modify area or claim cluster), the reviewer spawns one `scout` child per group (at most 4; `~/agent-workflow/delegate.md` Chunks helper children — `extra:` title, background), each with its claims, cited sources and an order for `file:line` + one-line evidence only; the reviewer verifies each before reporting it. Splitting is skipped only when the reviewer states a short reason in the report why it would not help. It keeps the plan-level checks itself (owner part, Proposed Changes match, Manual Verification, duplication) and re-reads each claim's cited lines before writing it as a finding. Any other plan is checked by the reviewer alone.
 
 Checks:
 
@@ -173,7 +154,7 @@ Checks:
 - The owner part clearly answers the required plain-English points: the problem now, what will change, the result, what stays the same, and what the owner must do. A missing or unclear point = finding.
 - The owner part is in OWNER-CHAT plain English — an internal name (function, variable, internal issue number) in the owner part = finding.
 - Structural "boring code" gate (`~/agent-workflow/global-rules.md` CODE-STYLE, `~/agent-workflow/workflow.md` CODE: STYLE): linear top-to-bottom flow, upfront guard clauses, max 2 nesting levels; no single-use helper/class extraction without a clear standalone responsibility; no deep inheritance, wrapper layers or compensating workarounds; no hidden side effects, implicit global state or magic — data flow and error handling stay explicit. Reject (fail) any planned design that violates these (blocking finding, Medium or High).
-- The intended change does not duplicate data or logic that already exists elsewhere in the repo (a list, a set of names, a format, a constant, a helper): it reuses the existing one. A second copy kept in sync by a Repo checklist line still counts as duplication → finding — unless reuse is not possible (a checker that must restate what another file produces; then `~/agent-workflow/workflow.md` CODE: COUPLING applies).
+- The intended change does not duplicate data or logic that already exists elsewhere in the repo — check with targeted greps for the planned names, not broad browsing (a list, a set of names, a format, a constant, a helper): it reuses the existing one. A second copy kept in sync by a Repo checklist line still counts as duplication → finding — unless reuse is not possible (a checker that must restate what another file produces; then `~/agent-workflow/workflow.md` CODE: COUPLING applies).
 
 Finding = matters for the outcome: wrong/unsafe behavior, a command not doing what it says, unsupported claim, broken rule, text the owner would misunderstand, clearly simpler or more direct way. ✗taste/unstated_style/rewording — not findings, no round for them. Unsure → not a finding; decide once, ✗re-argue.
 

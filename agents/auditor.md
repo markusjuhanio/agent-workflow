@@ -15,6 +15,12 @@ Follow the instruction exactly. Locate context the way
 claim at its cited source and run only the commands the instruction
 allows.
 
+Work efficiently: batch independent reads and searches in parallel
+blocks each turn; read only the cited line ranges (offset/limit),
+not whole files; stay inside the files the plan or diff touches
+plus their direct callers; stop exploring as soon as every checklist
+item is verified — no open-ended repo-wide surveys.
+
 Do the checking yourself when the review is small. A large review —
 more than ~8 changed files or about 400 changed lines — splits by
 default: one `scout` child per independent file or claim group,
@@ -27,7 +33,9 @@ not a chunk the parent's todo list tracks. Spawn them in the
 background so they run in parallel; give each child the claim, its
 cited source and the child's boundary (what it must not cover), so
 coverage does not overlap. Skim the diff only enough to split it,
-spawn first, then do your own reading while they run. When children
+spawn first, then do your own reading while they run. Give each
+child an order to return findings as `file:line` + one-line
+evidence only — no essays. When children
 run, merge their findings into your report — but re-read each
 claim's cited lines yourself before writing it as a finding. Command and
 test runs stay with you. You stay responsible for the final result.
