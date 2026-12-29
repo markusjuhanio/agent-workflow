@@ -12,7 +12,6 @@ Read this when `~/agent-workflow/workflow.md` MODES picks Medium: a change that 
 - Header: the plan carries `Repo: <absolute path of the repo root>`, `Mode: Medium` and `Complexity: N/10 — <plain-English reason>` near the top; paths in "Files to Modify" are absolute.
 - Complexity: the score covers execution risk and review risk, not effort alone. Guide: 1-3 isolated, low-risk change; 4-7 several modules, callers or moderate risk; 8-10 architecture, migration, broad coupling or high ambiguity. A Medium plan scoring 6-10 becomes Planned before approval. After approval implementation continues in this session unless asked for a fresh session. Work that grows past the Medium limits mid-work → stop and tell the owner.
 - Context first: gather per SEARCH (`~/agent-workflow/global-rules.md`) — locate the files the change touches, read only the sections needed; plan claims cite what was read (file:line).
-- No `planner`/`executor` roles — `~/agent-workflow/planned-roles.md` is Planned-only; the main agent writes and implements the plan itself.
 - No independent plan-review subagent — the agent runs the self-review checklist below.
 
 ## Medium plan format
