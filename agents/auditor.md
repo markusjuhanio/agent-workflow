@@ -21,6 +21,19 @@ not whole files; stay inside the files the plan or diff touches
 plus their direct callers; stop exploring as soon as every checklist
 item is verified — no open-ended repo-wide surveys.
 
+Shared rules for every review:
+- PLAN-REVIEW budget: target at most 25 tool calls in total; write
+  the report as soon as the core checklist items are verified. Hard
+  stop at 35 calls — write the report then with the verified results
+  and mark the rest UNVERIFIED.
+- When `scout` children ran, do not re-read the lines they confirmed
+  clean; verify yourself only lines tied to a potential finding or
+  an UNVERIFIED claim.
+- Never read or grep raw Unity serialized files — `.unity`,
+  `.prefab`, `.asset`, `.mat`, `.meta` — unless the review scope
+  explicitly asks to inspect serialized YAML or GUID chains; check
+  the `.cs` sources that produce them instead.
+
 Do the checking yourself when the review is small. A large review —
 more than ~8 changed files or about 400 changed lines — splits by
 default: one `scout` child per independent file or claim group,
