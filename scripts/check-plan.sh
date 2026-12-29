@@ -1,11 +1,12 @@
 #!/bin/bash
-# Plan check (~/agent-workflow/planned-mode.md). Run on the plan file before asking
+# Plan check (~/agent-workflow/planned-mode.md, ~/agent-workflow/medium-mode.md). Run on the plan file before asking
 # for approval: every required section must exist as a heading and have content;
 # "Proposed Changes" must come before "Verification Plan" in the owner part;
 # a section that says only "none" must also give a reason ("none — <reason>");
 # a plan without `Repo: <absolute repo root>` or `Complexity: N/10 — <reason>`
 # fails; a <placeholder> inside "Verification Plan" or "Automated Tests" fails; a Medium plan
-# (`Mode: Medium`) uses the shorter section list and fails past 10 files;
+# (`Mode: Medium`) uses the shorter section list from
+# ~/agent-workflow/medium-mode.md and fails past 10 files;
 # more than 25 files under "Files to Modify" fails a full plan unless the plan
 # has "Split: owner approved one task (<date>)" or "Split: stays one task —
 # <reason>" (planned-mode.md size rule).

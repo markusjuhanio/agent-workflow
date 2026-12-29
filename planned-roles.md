@@ -31,8 +31,9 @@ owner tests, commit, and handoff.
   official plan file. The planner may spawn its own `scout` helpers for
   follow-up research while drafting (`agents/planner.md`).
 - The main agent is the only plan writer. It uses `write_plan` when available
-  or the single fallback plan file. It verifies the cited lines for claims it
-  adopts.
+  or the single fallback plan file. It does not re-verify planner `Sources`
+  citations itself — the plan review owns citation checks (the PLAN-REVIEW
+  subagent for scores 4-10, the agent's own checklist run for 1-3 and Medium).
 - Executor input: approved plan path, repo root, allowed commands, and
   boundaries. The executor normally runs in the foreground because the next
   step depends on it and permission prompts may appear.

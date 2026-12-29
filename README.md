@@ -22,18 +22,19 @@ This repo adds process around the agent: written rules it must follow, skills fo
 |---|---|
 | `global-rules.md` | Always-on rules injected into every session: evidence, honesty, verification, delegation, plain English, commit discipline. |
 | `workflow.md` | The runtime: how the agent reads context, logs work, reviews changes and talks to you. |
-| `planned-mode.md` | The full spec for Medium and Planned tasks: plan formats, complexity scoring, review checklist, approval pipeline. |
+| `planned-mode.md` | The full spec for Planned tasks: plan format, complexity scoring, review checklist, approval pipeline, plus the shared plan rules Medium also uses. |
+| `medium-mode.md` | The lean spec for Medium tasks: short plan format, self-run review checklist, approval pipeline. |
 | `planned-roles.md` | When Planned tasks use the `planner` and `executor` subagent profiles. |
 | `external-plan.md` | Entry point for executing a plan written outside this workflow (e.g. by another agent): skips plan authoring and plan review, runs the normal pipeline. |
 | `delegate.md` | Delegation mechanics and review-subagent spawn rules; read on demand, before the first tagged list or spawn of a session. |
 | `handoff.md` | The end-of-session handoff format; read on demand, after the review step. |
 | `skills/` | 21 task skills — procedure manuals the agent loads when a job matches (see below). |
-| `agents/auditor.md` | Profile for the independent review subagent — plan reviews and larger or risky change reviews (pins `swe-2-1-high`). |
-| `agents/inspector.md` | Profile for fast reviews of small low-risk changes and plans (pins `swe-2-1-low`). |
-| `agents/worker.md` | Profile for delegate chunks that write files or run commands (pins `swe-2-high`). |
-| `agents/scout.md` | Profile for read-only research subagents (pins `swe-2-high`). |
-| `agents/planner.md` | Profile for Planned-task plan drafts — research and planning only, no file writes (pins `swe-2-1-xhigh`). |
-| `agents/executor.md` | Profile for implementing one approved Planned-task plan — no design changes, commits, or owner questions (pins `swe-2-high`). |
+| `agents/auditor.md` | Profile for the independent review subagent — plan reviews, larger or risky change reviews, scan-vulnerabilities reviews (pins `swe-2-1-high`). |
+| `agents/inspector.md` | Profile for small low-risk reviews — changes, plans, scan-quality/scan-architecture scans (pins `swe-2-1-medium`). |
+| `agents/worker.md` | Profile for delegate chunks that write files or run commands (pins `swe-2-flash-medium`). |
+| `agents/scout.md` | Profile for read-only research subagents (pins `swe-2-flash-medium`). |
+| `agents/planner.md` | Profile for Planned-task plan drafts — research and planning only, no file writes (pins `swe-2-1-medium`). |
+| `agents/executor.md` | Profile for implementing one approved Planned-task plan — no design changes, commits, or owner questions (pins `swe-2-flash-medium`). |
 | `scripts/` | Enforcement and helper scripts, called by hooks or by the agent. |
 | `config/` | Canonical Devin hooks block, merged into `~/.config/devin/config.json` by `scripts/sync-devin-config.sh`. |
 | `agent-template/` | Templates and a guide for onboarding a new repository. |
@@ -100,7 +101,6 @@ Devin hooks run shell scripts at fixed moments. Review still blocks unfinished w
 - `lint-rules.sh` — fails if a rule file grows past what the agent's read tool can show, so no rule text is ever silently hidden.
 - `check-plan.sh` — validates plan structure, size, listed files, test commands and command syntax before approval.
 - `archive-work-log.sh` — moves finished work-log entries into monthly archives.
-- `plain-english-reminder.sh` — injects the plain-English reminder into every prompt.
 - `test-agent-setup.sh` — runs behavioral checks for plan validation and the hook scripts.
 
 The hooks are registered in `~/.config/devin/config.json`. The wiring lives here as `config/hooks.json` — `scripts/sync-devin-config.sh` merges it into Devin's config — so the wiring and the scripts are all versioned in git.

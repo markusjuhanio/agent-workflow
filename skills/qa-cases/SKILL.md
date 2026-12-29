@@ -27,7 +27,7 @@ Output — one file `$SCRATCH/reports/qa-<slug>.md` (`<slug>` = the plan file's 
 
 Add the negative and edge cases the plan implies but does not test — wrong input, missing file, no permission — marked `not run` in the Type line, since nobody ran them.
 
-Same rules as the plan's owner sections (`planned-mode.md`, OWNER-CHAT): plain English, real values (no `<placeholder>` tokens), no secrets (`$PROJ/docs/ki/conventions.md` → Secrets), no internal names — say what the thing does, not its function or variable name.
+Same rules as the plan's owner sections (`planned-mode.md` / `medium-mode.md`, OWNER-CHAT): plain English, real values (no `<placeholder>` tokens), no secrets (`$PROJ/docs/ki/conventions.md` → Secrets), no internal names — say what the thing does, not its function or variable name.
 
 ## Output Confirmation
 

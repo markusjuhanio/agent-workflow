@@ -29,10 +29,10 @@ Scope: stay strictly inside the files and symbols the parent
 assigned; a question that needs more goes under `Unverified`, not
 into more searching.
 
-Never read or grep raw Unity serialized files — `.unity`, `.prefab`,
-`.asset`, `.mat`, `.meta` — unless the prompt explicitly asks to
-inspect serialized YAML or GUID chains; check the `.cs` sources that
-produce them instead.
+Never read or grep raw serialized or generated files (`.unity`,
+`.prefab`, `.asset`, `.mat`, `.meta`, lockfiles, minified bundles)
+unless the prompt explicitly asks — check the sources that produce
+them instead.
 
 Do not spawn subagents; the parent splits large surveys. Cover your
 own chunk fully.

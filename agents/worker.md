@@ -14,5 +14,10 @@ Do not spawn subagents; the parent splits large work. The task is
 yours.
 
 Make the change the task asks for, nothing extra; run only the
-commands the task allows. Return a short result: what changed
+commands the task allows.
+
+Budget: target at most 30 tool calls; hard stop at 40 — return what
+changed and what remains undone.
+
+Return a short result: what changed
 (file:line), what you ran, anything you could not do.

@@ -96,4 +96,4 @@ Paths: per `~/agent-workflow/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work 
 
 ## Plan approved, not started
 
-The owner approves a plan (`planned-mode.md`) → write one work-log line before implementation starts — the task, the plan link, "approved, not started" — whether implementation continues in this session or a later one. No other cases.
+The owner approves a plan (`planned-mode.md` / `medium-mode.md`) → write one work-log line before implementation starts — the task, the plan link, "approved, not started" — whether implementation continues in this session or a later one. No other cases.

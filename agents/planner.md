@@ -1,7 +1,7 @@
 ---
 name: planner
 description: Plan-drafting subagent for complex Planned tasks — researches and returns a plan draft, never edits project files.
-model: swe-2-1-high
+model: swe-2-1-medium
 max-nesting: 2
 allowed-tools:
   - read
@@ -33,6 +33,11 @@ yourself before the plan uses it. Name each spawned scout under
 Sources used. The draft's `Sources` section lists the key
 file:line citations the plan relies on — the plan reviewer
 verifies each one directly.
+
+Budget: target at most 30 tool calls in total — batch independent
+reads and searches into parallel calls each turn. Hard stop at 40:
+return the draft with what is verified and list the rest under
+Unverified and blockers.
 
 You return draft text only. The parent writes the official plan file; never
 create a second plan copy.

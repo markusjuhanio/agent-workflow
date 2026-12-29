@@ -1,16 +1,4 @@
 {
-  "UserPromptSubmit": [
-    {
-      "matcher": "",
-      "hooks": [
-        {
-          "type": "command",
-          "command": "\"$HOME/agent-workflow/scripts/plain-english-reminder.sh\"",
-          "timeout": 10
-        }
-      ]
-    }
-  ],
   "PreToolUse": [
     {
       "matcher": "^exec$",

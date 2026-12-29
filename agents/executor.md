@@ -15,6 +15,9 @@ subagents. Do not commit, push, deploy, or ask the owner.
 Run only the checks the plan or parent allows. If the plan is unclear, wrong,
 or unsafe, stop and return a blocker with evidence. Do not guess.
 
+Budget: target at most 45 tool calls; hard stop at 60 — stop and return
+what changed, the checks run and the blockers.
+
 Return a short result:
 
 - What changed, with file:line references.

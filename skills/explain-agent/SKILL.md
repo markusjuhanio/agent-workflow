@@ -8,7 +8,7 @@ description: >-
 
 Paths: per `~/agent-workflow/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log, reports, owner docs).
 
-Read first: `~/agent-workflow/global-rules.md`, `~/agent-workflow/workflow.md`, `~/agent-workflow/planned-mode.md`, `~/agent-workflow/delegate.md`, `~/agent-workflow/handoff.md`, `~/agent-workflow/agents/`, every `~/agent-workflow/skills/*/SKILL.md`, `~/agent-workflow/scripts/`, the hook config (`~/.config/devin/config.json` → `hooks`; `.devin/hooks.v1.json` in the code repo when present) and `~/agent-workflow/agent-template/`. Describe only what those files say; not found → "unknown". Never show secrets or identifiers; use placeholders like `<org-id>`.
+Read first: `~/agent-workflow/global-rules.md`, `~/agent-workflow/workflow.md`, `~/agent-workflow/planned-mode.md`, `~/agent-workflow/medium-mode.md`, `~/agent-workflow/delegate.md`, `~/agent-workflow/handoff.md`, `~/agent-workflow/agents/`, every `~/agent-workflow/skills/*/SKILL.md`, `~/agent-workflow/scripts/`, the hook config (`~/.config/devin/config.json` → `hooks`; `.devin/hooks.v1.json` in the code repo when present) and `~/agent-workflow/agent-template/`. Describe only what those files say; not found → "unknown". Never show secrets or identifiers; use placeholders like `<org-id>`.
 
 Language: Match the trigger language (if triggered in Finnish, write the explanation in Finnish following the finnish-lang skill while keeping code identifiers, file paths, and technical terms in English).
 

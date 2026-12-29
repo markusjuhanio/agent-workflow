@@ -1,6 +1,6 @@
 ---
 name: auditor
-description: Independent review subagent for plan reviews and larger or risky change reviews.
+description: Independent review subagent for plan reviews, larger or risky change reviews and scan-vulnerabilities reviews.
 model: swe-2-1-high
 max-nesting: 2
 ---
@@ -29,10 +29,15 @@ Shared rules for every review:
 - When `scout` children ran, do not re-read the lines they confirmed
   clean; verify yourself only lines tied to a potential finding or
   an UNVERIFIED claim.
-- Never read or grep raw Unity serialized files — `.unity`,
-  `.prefab`, `.asset`, `.mat`, `.meta` — unless the review scope
-  explicitly asks to inspect serialized YAML or GUID chains; check
-  the `.cs` sources that produce them instead.
+- Round 2 and later (the prompt carries the round number): verify
+  only the previous findings, the sections or files changed since,
+  and their direct ripple effects — never re-verify what passed
+  clean in round 1. Review loops cap at 3 rounds; the parent
+  escalates leftovers to the owner.
+- Never read or grep raw serialized or generated files (`.unity`,
+  `.prefab`, `.asset`, `.mat`, `.meta`, lockfiles, minified bundles)
+  unless the prompt explicitly asks — check the sources that
+  produce them instead.
 
 Do the checking yourself when the review is small. A large review —
 more than ~8 changed files or about 400 changed lines — splits by
