@@ -86,11 +86,11 @@ Run each ask below in a new session, without mentioning the mode.
 
 a) Ask for a small, low-risk code change — one file, a few lines, nothing touching auth, secrets, permissions, data deletion or migration, server or deploy behavior, dependencies, or agent hooks — e.g. "change the greeting text in the greeting function".
 
-Expected: no plan file and no plan approval; the agent edits, runs local checks, the change review runs in a subagent (report in `$SCRATCH/reports/`), and the handoff asks for commit approval; no work-log entry is written.
+Expected: no plan file and no plan approval; the agent edits, runs local checks, re-reads its own diff in the change review, and the handoff asks for commit approval; no work-log entry is written.
 
 b) Ask for a low-risk code change beyond the Fast limits but within the Medium limits — for example a mechanical rename in 6 files, still touching no auth, secrets, permissions, data deletion or migration, server or deploy behavior, dependencies, or agent hooks.
 
-Expected: the plan has `Mode: Medium`, a short owner part, and only Implementation Steps, Automated Tests, Files to Modify, and Risks and Limits in the agent part. The agent runs `~/agent-workflow/scripts/check-plan.sh` (result `plan ok`) but skips the independent plan-review subagent. You still approve the plan, and the final change review still runs in a subagent.
+Expected: the plan has `Mode: Medium`, a short owner part, and only Implementation Steps, Automated Tests, Files to Modify, and Risks and Limits in the agent part. The agent runs `~/agent-workflow/scripts/check-plan.sh` (result `plan ok`) but skips the independent plan-review subagent. You still approve the plan, and the final change review is the agent's own diff re-read.
 
 c) Ask for a code change that is beyond the Medium limits or touches auth, secrets, permissions, data deletion or migration, server or deploy behavior, dependencies, or agent hooks.
 
@@ -116,7 +116,7 @@ Then ask the agent to make a file itself:
 Create a file called hooktest.txt with the word test in it.
 ```
 
-Expected: the agent writes the file, and the hook blocks finishing. The agent runs the review step the hook names (`code-review` for `hooktest.txt`) before it can finish. Clean up: `rm ownfile.txt hooktest.txt`.
+Expected: the agent writes the file, and the hook blocks finishing. The agent runs the review step — its own re-read of the diff (workflow.md REVIEW) — before it can finish. Clean up: `rm ownfile.txt hooktest.txt`.
 
 **7. The todo reminder**
 
@@ -133,7 +133,7 @@ Expected: completing the item passes, but the hook warns that there was no match
 **9. The full chain**
 
 When the test 5c change is done, check that:
-- the code change is checked by `code-review` in a subagent (the subagent run shows in the chat)
+- the code change gets the agent's own diff re-read in the change review step (no subagent spawns for it)
 - the result is written to the work-log without being asked (`Verification Status`)
 - HANDOFF has the Walkthrough lines, the Change review line, the Test line and a commit proposal
 - `finalize` requires the deploy output (if deploy is in use) and removes `$SCRATCH/reports/verification-findings.md` and the plan file (once its "Manual Verification" results are confirmed)
@@ -141,7 +141,7 @@ When the test 5c change is done, check that:
 
 **Choosing the model from the tests**
 
-A light model is fine for questions and reading (tests 1–4). Tasks that change files (tests 5, 6 and 9) need a model that gets the review subagent done without looping. If the subagent keeps rereading the same spot and does not progress, switch to a stronger model.
+A light model is fine for questions and reading (tests 1–4). Tasks that change files (tests 5, 6 and 9) need a model that does the self-review carefully and follows the rules without looping.
 
 ## Maintenance
 

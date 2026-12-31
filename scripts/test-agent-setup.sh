@@ -404,4 +404,31 @@ run_hook "$ROOT/scripts/review-gate.sh" '{"session_id":"'$RG_SID'","hook_event_n
 [ -z "$OUT" ] || fail "review-gate session Stop after --mark was not silent: $OUT"
 unset DEVIN_PROJECT_DIR
 
+# review-gate.sh: another session's paths in the same repo do not block this session
+RG_ISO=$W/gate-iso
+mkdir -p "$RG_ISO"
+git -C "$RG_ISO" init -q
+printf 'x\n' > "$RG_ISO/f1.txt"
+printf 'y\n' > "$RG_ISO/f2.txt"
+SA=iso-session-a
+SB=iso-session-b
+EDIT_A='{"session_id":"'$SA'","hook_event_name":"PostToolUse","tool_name":"edit","tool_input":{"file_path":"'$RG_ISO'/f1.txt"},"tool_response":{"success":true}}'
+EDIT_B='{"session_id":"'$SB'","hook_event_name":"PostToolUse","tool_name":"edit","tool_input":{"file_path":"'$RG_ISO'/f2.txt"},"tool_response":{"success":true}}'
+run_hook "$ROOT/scripts/review-gate.sh" "$EDIT_A"
+[ "$CODE" -eq 0 ] || fail "review-gate iso session A record failed: $OUT"
+run_hook "$ROOT/scripts/review-gate.sh" "$EDIT_B"
+[ "$CODE" -eq 0 ] || fail "review-gate iso session B record failed: $OUT"
+run_hook "$ROOT/scripts/review-gate.sh" '{"session_id":"'$SB'","hook_event_name":"Stop"}'
+[ "$CODE" -eq 0 ] || fail "review-gate iso Stop failed: code $CODE output $OUT"
+printf '%s' "$OUT" | grep -q '"decision": "block"' || fail "review-gate iso Stop did not block on its own file: $OUT"
+printf '%s' "$OUT" | grep -q 'f2.txt' || fail "review-gate iso block did not name f2.txt: $OUT"
+printf '%s' "$OUT" | grep -q 'f1.txt' && fail "review-gate iso block named another session's f1.txt: $OUT"
+export DEVIN_PROJECT_DIR="$RG_ISO"
+run_cmd "$ROOT/scripts/review-gate.sh" --mark
+[ "$CODE" -eq 0 ] || fail "review-gate iso --mark failed: $OUT"
+run_hook "$ROOT/scripts/review-gate.sh" '{"session_id":"'$SA'","hook_event_name":"Stop"}'
+[ "$CODE" -eq 0 ] || fail "review-gate iso session A Stop after --mark failed: code $CODE output $OUT"
+[ -z "$OUT" ] || fail "review-gate iso session A Stop after --mark was not silent: $OUT"
+unset DEVIN_PROJECT_DIR
+
 printf 'agent-workflow tests ok\n'

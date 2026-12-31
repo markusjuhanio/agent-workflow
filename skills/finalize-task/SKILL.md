@@ -12,7 +12,7 @@ Paths: per `~/agent-workflow/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work 
 
 Marks the newest work-log entry done after checking it really is. Stop at the first failed check, say what is missing and wait.
 
-When a task implements a step, item or bullet of a decision report or the work order, mark that entry done there (date and commit subject) in the same commit; the work order is not a file → the owner marks it. These marks are a docs change: run the review step (REVIEW → `docs-review`, unless REVIEW exempts it as a small diff) right after step 5 Record, before the archive step.
+When a task implements a step, item or bullet of a decision report or the work order, mark that entry done there (date and commit subject) in the same commit; the work order is not a file → the owner marks it. These marks are a docs change: run the review step (REVIEW — the agent's own diff re-read) right after step 5 Record, before the archive step.
 
 1. **Git**: `git status -sb` → clean tree and not ahead of origin. Otherwise list uncommitted or unpushed changes; committing and pushing follow `$PROJ/docs/ki/conventions.md` → Git
 2. **TODOs**: no `[ ]` left in the entry. For each open item ask the owner: done (needs evidence from this session), carry to a new entry, drop (owner's words recorded), or — for work deferred beyond this task — record it in the work order (not a file → the owner records it; the item then drops, his words recorded)

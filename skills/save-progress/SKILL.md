@@ -52,7 +52,7 @@ Paths: per `~/agent-workflow/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work 
    **Git Context**: <relevant commit hashes, branch info, or "None if no commits">
    **Cycle**: Started <YYYY-MM-DD HH:MM>; Finished <YYYY-MM-DD HH:MM or "-">; Plan rounds <n or "-">; Change rounds <n or "-">; Owner steps <passed>/<total or "-">
 
-   **Verification Status**: <check $SCRATCH/reports/verification-findings.md and set to "Not Verified", "Verified - No Issues", "Verified - Issues Found", or "N/A"; docs-only change → the newest $SCRATCH/reports/review-*.md instead: "Reviewed (docs) - no open findings" or "Reviewed (docs) - findings open"; REVIEW-exempt small diff (self-check) → "Reviewed - self-check">
+   **Verification Status**: <"Reviewed - self-review" when REVIEW ran on this task's changed files; "Not Verified" when files changed but REVIEW did not run; "N/A" when no files changed; an owner-requested independent review (code-review/docs-review) overrides with its findings result>
    **Pushed**: <"Yes (<short hash>)" if `git status -sb` shows nothing ahead of origin, "With this commit" for a one-commit finish (see `finalize-task`), "N/A" if the repo has no remote, otherwise "No">
    **Deployed**: <"Yes (<version or hash>)" only from owner-provided output of the confirm command (`$PROJ/docs/ki/conventions.md` → Deploy), "Not needed" for changes outside the paths that need a deploy or when Deploy is `none`, otherwise "No">
    **Status**: <"In progress" or "Done" (Done only via `finalize-task`)>
@@ -61,14 +61,8 @@ Paths: per `~/agent-workflow/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work 
    Cycle guidance: keep the original Started time when updating an entry; set Finished only when Status becomes Done; count owner test steps only for this task.
 
 4. **Check Verification Status**:
-   - Check if `$SCRATCH/reports/verification-findings.md` exists
-   - If it exists, read it to determine verification status:
-     - If file doesn't exist or is older than the work session: set to "Not Verified"
-     - If Critical, High, or blocking Medium severity issues (such as structural "boring code" gate violations) found: set to "Verified - Issues Found"
-     - If only non-blocking Medium/Low/Style issues or no issues: set to "Verified - No Issues"
-     - If no verification was relevant (e.g., no code changes): set to "N/A"
-   - REVIEW-exempt small diff (self-check, HANDOFF `skipped — small diff`) → "Reviewed - self-check"
-   - Only docs or *.md changed → the `docs-review` skill ran instead of code-review (no verification-findings.md): read the newest `$SCRATCH/reports/review-*.md` → no findings: "Reviewed (docs) - no open findings"; findings listed: "Reviewed (docs) - findings open"; no report: "Not Verified"
+   - REVIEW ran on this task's changed files (review-gate `--mark` ran) → "Reviewed - self-review"; files changed but no review → "Not Verified"; no files changed → "N/A"
+   - An owner-requested independent review still writes `$SCRATCH/reports/verification-findings.md` or the newest `$SCRATCH/reports/review-*.md`: open findings → "Verified - Issues Found"; none → "Verified - No Issues"
    - Determine "Pushed": run `git status -sb`; "Yes (<hash>)" only when the branch is not ahead of origin and the tree is clean
    - Determine "Deployed": never assume; use only output the owner pasted this session from the confirm command in `$PROJ/docs/ki/conventions.md` → Deploy, and only when it shows the pushed commit or version is the deployed one
 

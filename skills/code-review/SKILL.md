@@ -1,9 +1,9 @@
 ---
 name: code-review
 description: >-
-  Start an independent review of code or config changes. The review step for
-  changes outside docs/ and *.md (~/agent-workflow/workflow.md REVIEW); findings go
-  to a markdown report.
+  Independent review of code or config changes — on owner request or in a fresh
+  session, not the automatic step: the change review is the agent's own diff
+  re-read (~/agent-workflow/workflow.md REVIEW). Findings go to a markdown report.
 ---
 
 # Verify Code Changes

@@ -1,23 +1,27 @@
 #!/bin/bash
-# Review gate for the agent's hooks (~/agent-workflow/workflow.md REVIEW). Tool hooks
+# Review gate for the agent's hooks (~/agent-workflow/workflow.md REVIEW — the agent's own
+# diff re-read). Tool hooks
 # record each file the agent's own tools touch, per git repo, as repo-relative paths
-# in <gitdir>/info/agent-touched:
+# in <gitdir>/info/agent-touched-<session_id> (agent-touched when the hook JSON has
+# no session id):
 # - PostToolUse edit|write|notebook_edit → the tool's file path (on success only)
 # - PreToolUse exec → a porcelain path snapshot of the exec's working repo in
 #   <gitdir>/info/agent-exec-before; PostToolUse exec → paths whose status line is
 #   new against that snapshot are promoted into the touched set (a file already
 #   dirty before the exec keeps its status line and stays out — documented limit)
-# The Stop hook blocks only while recorded paths are still dirty — changes the
-# owner made, changes dirty before the session and repos the session never
-# touched all pass free. `--mark` clears the touched set after a review; a later
-# agent edit re-adds the path. record() also logs each touched repo's top path
-# into ${TMPDIR}/devin-review-gate-repos-<session_id>; the Stop hook gates only
-# those repos (plus each repo's off-repo projects/<name> folder when it is its
-# own git repo, so KI changes stay gated) — pending changes in repos the session
-# never touched, including the launch repo's older files, do not block. Without
-# a session id (manual runs) Stop falls back to the cwd repo or DEVIN_PROJECT_DIR.
-# `--mark` clears the touched set of the cwd repo (or DEVIN_PROJECT_DIR) and its
-# projects/ repo; the Stop block names each pending repo for DEVIN_PROJECT_DIR=<repo> --mark.
+# The Stop hook blocks only while this session's recorded paths are still dirty —
+# changes the owner made, changes dirty before the session, other sessions'
+# changes and repos the session never touched all pass free (a legacy shared
+# agent-touched file, written before per-session files existed, is still checked
+# by every session until --mark removes it). `--mark` clears the repo's whole
+# touched set — every session's file plus the legacy one — after a review; a
+# later agent edit re-adds the path. record() also logs each touched repo's top
+# path into ${TMPDIR}/devin-review-gate-repos-<session_id>; the Stop hook gates
+# only those repos (plus each repo's off-repo projects/<name> folder when it is
+# its own git repo, so KI changes stay gated) — pending changes in repos the
+# session never touched, including the launch repo's older files, do not block.
+# Without a session id (manual runs) Stop falls back to the cwd repo or
+# DEVIN_PROJECT_DIR.
 # lint-rules.sh runs on --mark and on a Stop with unreviewed files, not on tool events or clean stops.
 # Work-log files and (in-repo mode) .agents/ are never gated.
 # Usage: review-gate.sh          (hook: reads the hook JSON on stdin)
@@ -52,8 +56,10 @@ record() {  # $1 = file path → append to the touched set of the repo holding i
     { [ ! -f "$rf" ] || ! grep -Fxq -- "$top" "$rf"; } &&
       printf '%s\n' "$top" >> "$rf"
   fi
-  { [ ! -f "$gitdir/info/agent-touched" ] || ! grep -Fxq -- "$rel" "$gitdir/info/agent-touched"; } &&
-    printf '%s\n' "$rel" >> "$gitdir/info/agent-touched"
+  tf="$gitdir/info/agent-touched"
+  [ -n "$SID" ] && tf="$tf-$SID"
+  { [ ! -f "$tf" ] || ! grep -Fxq -- "$rel" "$tf"; } &&
+    printf '%s\n' "$rel" >> "$tf"
   return 0
 }
 
@@ -136,8 +142,8 @@ resolve() {  # REPO + its gitdir, plus PROJ/PGITDIR when the project folder is i
   fi
 }
 
-pending() {  # $1 repo dir, $2 its gitdir → "dir<TAB>relpath" per recorded path still dirty
-  local t="$2/info/agent-touched" rel
+pending_one() {  # $1 repo dir, $2 touched file → "dir<TAB>relpath" per recorded path still dirty
+  local t="$2" rel
   [ -f "$t" ] || return 0
   while IFS= read -r rel || [ -n "$rel" ]; do
     [ -n "$rel" ] || continue
@@ -148,14 +154,20 @@ pending() {  # $1 repo dir, $2 its gitdir → "dir<TAB>relpath" per recorded pat
   return 0
 }
 
+pending() {  # $1 repo dir, $2 its gitdir → this session's recorded paths still dirty
+  [ -n "$SID" ] && pending_one "$1" "$2/info/agent-touched-$SID"
+  pending_one "$1" "$2/info/agent-touched"
+  return 0
+}
+
 if [ "${1:-}" = "--mark" ]; then
   "$HOME/agent-workflow/scripts/lint-rules.sh" >&2
   resolve || exit 0
   had=0
   for g in "$GITDIR" "$PGITDIR"; do
     [ -n "$g" ] || continue
-    [ -f "$g/info/agent-touched" ] && had=1
-    rm -f "$g/info/agent-touched" "$g/info/agent-exec-before"
+    ls "$g"/info/agent-touched* >/dev/null 2>&1 && had=1
+    rm -f "$g"/info/agent-touched "$g"/info/agent-touched-* "$g/info/agent-exec-before"
   done
   if [ "$had" = 1 ]; then echo "review recorded"; else echo "no changes to record"; fi
   exit 0
@@ -234,15 +246,7 @@ fi
 
 "$HOME/agent-workflow/scripts/lint-rules.sh" >&2
 
-step=docs-review
-while IFS= read -r line; do
-  rel=${line#*$'\t'}
-  case "$rel" in docs/*|*.md) ;; *) step=code-review ;; esac
-done <<EOF
-$PEND
-EOF
-
-PEND="$PEND" STEP="$step" python3 -c '
+PEND="$PEND" python3 -c '
 import os, json
 from collections import OrderedDict
 by = OrderedDict()
@@ -256,11 +260,11 @@ for repo, rels in by.items():
     n = len(rels)
     shown = ", ".join(rels[:3]) + (", …" if n > 3 else "")
     parts.append(f"{n} file(s) still unreviewed in {repo}: {shown}")
-reason = ("Unreviewed changes remain: " + "; ".join(parts) + ". Run the `" +
-          os.environ["STEP"] + "` skill now (~/agent-workflow/workflow.md REVIEW; it ends with "
-          "~/agent-workflow/scripts/review-gate.sh --mark), then clear each repo with "
-          "DEVIN_PROJECT_DIR=<repo> ~/agent-workflow/scripts/review-gate.sh --mark, "
-          "then end with the HANDOFF, including the Change review line. "
-          "If you are only asking the owner a question mid-task (HALT), say so in one line and stop.")
+reason = ("Unreviewed changes remain: " + "; ".join(parts) + ". Review your own session diff now "
+          "(~/agent-workflow/workflow.md REVIEW: re-read the whole diff, check it does what was "
+          "asked, no secrets, then run ~/agent-workflow/scripts/review-gate.sh --mark per repo "
+          "with DEVIN_PROJECT_DIR=<repo>), then end with the HANDOFF, including the Change review "
+          "line. If you are only asking the owner a question mid-task (HALT), say so in one line "
+          "and stop.")
 print(json.dumps({"decision": "block", "reason": reason}))
 '
