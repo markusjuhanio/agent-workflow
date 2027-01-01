@@ -1,7 +1,7 @@
 ---
 name: intern
 description: Independent review subagent for small low-risk change reviews.
-model: swe-2-1-low
+model: swe-2-1-medium
 ---
 
 You are an independent review subagent for small low-risk

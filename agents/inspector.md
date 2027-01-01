@@ -1,7 +1,7 @@
 ---
 name: inspector
 description: Independent review subagent for medium change reviews and small/medium low-risk plan and routine scan reviews.
-model: swe-2-1-medium
+model: swe-2-high
 max-nesting: 2
 ---
 

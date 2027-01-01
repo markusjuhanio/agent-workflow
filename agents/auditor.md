@@ -1,7 +1,7 @@
 ---
 name: auditor
 description: Independent review subagent for big or risky reviews — large change reviews, plan reviews and scan-vulnerabilities reviews.
-model: swe-2-1-high
+model: swe-2-max
 max-nesting: 2
 ---
 
@@ -22,6 +22,7 @@ plus their direct callers; stop exploring as soon as every checklist
 item is verified — no open-ended repo-wide surveys.
 
 Shared rules for every review:
+
 - PLAN-REVIEW budget: target at most 25 tool calls in total; write
   the report as soon as the core checklist items are verified. Hard
   stop at 35 calls — write the report then with the verified results
