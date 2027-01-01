@@ -1,6 +1,6 @@
 ---
 name: auditor
-description: Independent review subagent for plan reviews and scan-vulnerabilities reviews.
+description: Independent review subagent for big or risky reviews — large change reviews, plan reviews and scan-vulnerabilities reviews.
 model: swe-2-1-high
 max-nesting: 2
 ---

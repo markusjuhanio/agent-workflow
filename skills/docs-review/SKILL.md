@@ -2,9 +2,10 @@
 name: docs-review
 description: >-
   Independent review of a docs or *.md-only change — on owner request, before
-  HANDOFF when the owner asks, or in a fresh session. The automatic change review
-  is the agent's own diff re-read (~/agent-workflow/workflow.md REVIEW), not this
-  skill. Code and config changes use code-review.
+  HANDOFF when the owner asks, or in a fresh session. The automatic change
+  review (~/agent-workflow/workflow.md REVIEW) covers code and config diffs
+  with an independent subagent and skips docs-only diffs; this skill is the
+  docs path. Code and config changes use code-review.
 ---
 
 # Docs Review
@@ -23,7 +24,7 @@ The point is independence: the reviewer gets the goal and the changed files, not
    - raw git output the reviewer cannot get itself: `git log --oneline -30` (code repo), and, for each commit hash the changed files mention (e.g. in a work-log entry), `git show --stat --format='%h %ci %s' <hash>`. Paste the output as is, without comments.
    - the changed plan "Manual Verification" steps and the plan file path — only when a plan file's test steps changed during the work (plan files are git-ignored, so they never appear in the diff)
    - Do not pass your plan, explanations or conclusions.
-2. If the tool supports subagents, start one subagent in the background, one at a time (in Devin: the profile the Review profile section of `~/agent-workflow/delegate.md` selects — `auditor` or `inspector`; spawn rules `~/agent-workflow/delegate.md` SUBAGENT-REVIEW — a missing report file means retry once, then stop and tell the owner) with the task goal, the review round number, the changed file list, the diff file's path (`$SCRATCH/reports/review.diff`), the git output, the changed plan "Manual Verification" steps and plan path (only when any changed), the previous round's findings (later rounds only), the report file's absolute path (`$SCRATCH/reports/review-<slug>.md` resolved) and the Reviewer prompt below, word for word. A later round may instead resume the previous round's subagent (run_subagent `resume`) with the same inputs.
+2. If the tool supports subagents, start one subagent in the background, one at a time (in Devin: the profile the Review profile section of `~/agent-workflow/delegate.md` selects — `intern`, `inspector` or `auditor`; spawn rules `~/agent-workflow/delegate.md` SUBAGENT-REVIEW — a missing report file means retry once, then stop and tell the owner) with the task goal, the review round number, the changed file list, the diff file's path (`$SCRATCH/reports/review.diff`), the git output, the changed plan "Manual Verification" steps and plan path (only when any changed), the previous round's findings (later rounds only), the report file's absolute path (`$SCRATCH/reports/review-<slug>.md` resolved) and the Reviewer prompt below, word for word. A later round may instead resume the previous round's subagent (run_subagent `resume`) with the same inputs.
 3. No subagent support: do the review yourself with the Reviewer prompt, and write in HANDOFF "review not independent (no subagent)".
 4. Record the review: `~/agent-workflow/scripts/review-gate.sh --mark` — prefix `DEVIN_PROJECT_DIR=<repo>` when the reviewed files are in a repo other than the cwd repo (the Stop block names each pending repo) — (the Stop hook then lets you finish). Edit any file after this → review again.
 5. The reviewer writes its report to `$SCRATCH/reports/review-<slug>.md` itself and returns one line (findings by severity); link the report from HANDOFF per LINKS (`~/agent-workflow/workflow.md` OWNER-CHAT). A finding the owner defers instead of fixing is recorded in the work order. Do not show the review output in chat, not even as a summary of findings or checked files — the running and result status lines excepted (`~/agent-workflow/workflow.md` OWNER-CHAT); chat gets those plus HANDOFF's one-line Change review and the link. Do not argue with a finding; if you disagree, put it in HANDOFF's open-decision question with file:line evidence.

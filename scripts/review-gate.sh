@@ -1,6 +1,6 @@
 #!/bin/bash
-# Review gate for the agent's hooks (~/agent-workflow/workflow.md REVIEW — the agent's own
-# diff re-read). Tool hooks
+# Review gate for the agent's hooks (~/agent-workflow/workflow.md REVIEW — the
+# independent change review; --mark also clears a skipped trivial review). Tool hooks
 # record each file the agent's own tools touch, per git repo, as repo-relative paths
 # in <gitdir>/info/agent-touched-<session_id> (agent-touched when the hook JSON has
 # no session id):
@@ -260,9 +260,10 @@ for repo, rels in by.items():
     n = len(rels)
     shown = ", ".join(rels[:3]) + (", …" if n > 3 else "")
     parts.append(f"{n} file(s) still unreviewed in {repo}: {shown}")
-reason = ("Unreviewed changes remain: " + "; ".join(parts) + ". Review your own session diff now "
-          "(~/agent-workflow/workflow.md REVIEW: re-read the whole diff, check it does what was "
-          "asked, no secrets, then run ~/agent-workflow/scripts/review-gate.sh --mark per repo "
+reason = ("Unreviewed changes remain: " + "; ".join(parts) + ". Run the change review now "
+          "(~/agent-workflow/workflow.md REVIEW: independent review subagent per the "
+          "~/agent-workflow/delegate.md tiers — intern/inspector/auditor, or skipped for a "
+          "trivial change — then ~/agent-workflow/scripts/review-gate.sh --mark per repo "
           "with DEVIN_PROJECT_DIR=<repo>), then end with the HANDOFF, including the Change review "
           "line. If you are only asking the owner a question mid-task (HALT), say so in one line "
           "and stop.")

@@ -2,7 +2,7 @@
 
 A layer of rules, skills, scripts and hooks that turns a general-purpose AI coding agent ([Devin](https://devin.ai)) into a disciplined engineering partner — in every repository, without copying files into each project.
 
-The agent plans before it codes, shows evidence for every claim, re-reads its own diff before it says "done", and asks you before anything irreversible. The same setup works in any repo on the machine.
+The agent plans before it codes, shows evidence for every claim, gets its changes independently reviewed before it says "done", and asks you before anything irreversible. The same setup works in any repo on the machine.
 
 ## The problem it solves
 
@@ -28,8 +28,9 @@ This repo adds process around the agent: written rules it must follow, skills fo
 | `delegate.md` | Delegation mechanics and review-subagent spawn rules; read on demand, before the first tagged list or spawn of a session. |
 | `handoff.md` | The end-of-session handoff format; read on demand, after the review step. |
 | `skills/` | 21 task skills — procedure manuals the agent loads when a job matches (see below). |
-| `agents/auditor.md` | Profile for the independent review subagent — plan reviews and scan-vulnerabilities reviews (pins `swe-2-1-high`). |
-| `agents/inspector.md` | Profile for small low-risk reviews — plans and scan-quality/scan-architecture scans (pins `swe-2-1-medium`). |
+| `agents/auditor.md` | Profile for big or risky reviews — large change reviews, plan reviews and scan-vulnerabilities reviews (pins `swe-2-1-high`). |
+| `agents/inspector.md` | Profile for medium change reviews and small/medium low-risk plan and scan reviews (pins `swe-2-1-medium`). |
+| `agents/intern.md` | Profile for small low-risk change reviews (pins `swe-2-1-low`). |
 | `agents/worker.md` | Profile for delegate chunks that write files or run commands (pins `swe-2-flash-medium`). |
 | `agents/scout.md` | Profile for read-only research subagents (pins `swe-2-flash-medium`). |
 | `scripts/` | Enforcement and helper scripts, called by hooks or by the agent. |
@@ -46,7 +47,7 @@ This repo adds process around the agent: written rules it must follow, skills fo
 - **EVIDENCE** — a claim about the code counts as verified only if the agent read the file or ran the command in this session. Everything else is marked unsure.
 - **CANDOR** — the agent must push back on a bad request or a wrong assumption instead of agreeing.
 - **HALT** — one direct question when a real choice appears; no guessing on anything that matters.
-- **VERIFY / REVIEW** — no "done" before the agent has re-read its own session diff (`workflow.md` REVIEW); plan and scan reviews still use an independent subagent.
+- **VERIFY / REVIEW** — no "done" before an independent review subagent has checked the session diff (`workflow.md` REVIEW, tiers in `delegate.md`); trivial diffs skip the review, and plan and scan reviews use the same subagent mechanism.
 - **DELEGATE** — broad, independent chunks of work (surveys, scans, reviews, doc updates) go to subagents, so the main agent keeps its context for the decisions only it can make; at most 9 run at once. Hooks remind the agent when a tagged chunk had no matching spawn.
 - **OWNER-CHAT / HANDOFF** — every message to you is short, plain English, conclusion first (workflow.md).
 
@@ -59,7 +60,7 @@ Tasks follow one of four modes by scope and risk:
 - **Medium** — low-risk code or config edits beyond Fast: at most 10 files and 400 changed lines (test files not counted), with the same risk exclusions. The agent writes a short plan: what changes, which files, how to test it, and the main risks. You approve the plan. Medium plans skip the independent plan-review subagent; a complexity score of 6-10 moves the task to Planned first.
 - **Planned** — every other code or config change. The agent writes a full plan file first: what changes, why, risks, docs, couplings, and how you test it. In Devin Plan mode it uses the native plan file under `~/.devin/plans/` and the native approval view; otherwise it uses a fallback plan under `$SCRATCH/plans/` and asks in chat. A script validates the plan's structure, and an independent subagent reviews it (skipped for plans scored `Complexity: 1-3`).
 
-On approval a Medium or Planned task is implemented with its own checks, a change review (the agent's own diff re-read; `code-review`/`docs-review` run an independent review on request), and a short list of manual test steps. Independent read-only steps may share one message; dependent or risky steps stay one per message. A Fast task runs the same checks, review and commit approval without the plan. You approve the message; it commits. Server-side tests and deploys stay yours. The main session model stays yours; some subagent profiles pin their own models for focused work.
+On approval a Medium or Planned task is implemented with its own checks, a change review (an independent subagent per `workflow.md` REVIEW; `code-review`/`docs-review` cover owner-requested reviews), and a short list of manual test steps. Independent read-only steps may share one message; dependent or risky steps stay one per message. A Fast task runs the same checks, review and commit approval without the plan. You approve the message; it commits. Server-side tests and deploys stay yours. The main session model stays yours; some subagent profiles pin their own models for focused work.
 
 ### 3. Skills
 
@@ -67,7 +68,7 @@ Skills are small procedure manuals the agent loads on demand — triggered by wh
 
 | Skill | What it does |
 |---|---|
-| `code-review` | Independent code-change review on request or in a fresh session; the verifier uses `code-verifier`. |
+| `code-review` | The independent code-change review — the automatic change review's procedure, and the skill for owner-requested or fresh-session reviews; the verifier uses `code-verifier`. |
 | `code-verifier` | Verifies a code or config change, with tests where useful. |
 | `docs-review` | Same, for docs-only changes. |
 | `save-progress` | Writes session state into the project work log. |
@@ -119,7 +120,7 @@ A planned task:
 request → plan file → check-plan.sh
         → plan review (subagent) → native plan approval, or "Approve the plan?" in chat
         → you approve → main agent implements
-        → local checks → change review (self)
+        → local checks → change review (subagent)
         → your manual tests → commit (approved message) → push
         → after-push tests → finalize (work log + archive)
 ```
@@ -167,7 +168,7 @@ Finally, onboard each repository: open it in Devin and ask "May agent files be a
 ## Design principles
 
 - **Evidence over confidence.** Unsure is said out loud; nothing is filled in.
-- **Self-review.** The agent re-reads its own session diff before it says done, and a hook blocks finishing until the review is recorded; plan and scan reviews still use an independent subagent.
+- **Independent review.** A review subagent checks the session diff before the agent says done — the profile is sized to the change (`intern`/`inspector`/`auditor`), skipped only where REVIEW exempts it (work-log-only, docs/comments-only or trivial-value diffs) — and a hook blocks finishing until the review is recorded; plan and scan reviews use the same mechanism.
 - **The owner keeps the decisions.** Plans, commit messages, server tests and deploys need your approval.
 - **Plain language.** Everything you read — chat, plans, reports — is short, common-word English.
 - **Everything is files.** Rules are markdown, skills are markdown, gates are bash. Auditable, diffable, versioned — no hidden prompt magic.

@@ -14,7 +14,7 @@ Walkthrough:
 - <owner-visible change>
 - <owner-visible change>
 
-Change review: self-review
+Change review: <intern|inspector|auditor|worker> — <result> | none — <reason>
 
 Test: <steps inline | N steps + plan link> (only if any)
 
@@ -32,7 +32,7 @@ Formatting: Status and the closing (question or pending owner action) are their 
 
 - Plan: plan file link (LINKS), first label line.
 - Walkthrough: plain-English behavior, commands and docs that changed; file/function/test lists stay in the plan or report. Larger changes may point to a proof report `$SCRATCH/reports/walkthrough-<slug>.md` (link it) instead of packing detail into the bullets — the report carries what changed, verification results and deviations, plus proof artifacts when they apply: a Mermaid diagram for structure/flow changes (before/after or flow), screenshots for UI changes verified locally (e.g. via the browser preview).
-- Change review: `self-review` — the agent re-read its own session diff per REVIEW; an owner-requested independent review adds its report link.
+- Change review: the independent review's profile and result per REVIEW (`intern`, `inspector`, `auditor` or the `worker` fallback), `none` for a skipped trivial change; the findings report is linked when one exists (`verification-findings.md` for code, `review-<slug>.md` for docs).
 - Test: >1 step and a plan → `N steps left` + link to the plan's "Manual Verification" (N = steps still to run); else steps inline; a step changed during the work says what and why; runnable as written (full path for scripts not on PATH, where to run; guided per OWNER-TESTS).
 - Owner docs: owner docs are written in the language `$PROJ/docs/ki/conventions.md` → Owner docs sets, and the owner reads that language — every changed sentence is quoted with file:line: up to 2 inline here, more in `$SCRATCH/reports/owner-docs-<name>.md` linked from the handoff.
 - Several repos in one session → one `Commit:` line per repo (one `create-commit-msg` message each) and the closing question covers all of them.

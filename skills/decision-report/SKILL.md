@@ -26,7 +26,7 @@ Draft mode — the owner adds "draft" (e.g. `/decision-report draft …`): write
 - Keep the chat message compact per `~/agent-workflow/workflow.md` OWNER-CHAT. Full details, option comparisons, code snippets, and `file:line` evidence stay in the `.md` report file.
 - State the recommended option, number of options compared, and count of open questions or unverified items.
 - Link the report file with a clickable `file://` path per LINKS.
-- Report the change-review result per REVIEW (self-review of the agent's own diff; in draft mode, state that change review was skipped) with a clickable `file://` link to the review report when one exists, per LINKS.
+- Report the change-review result per REVIEW (the independent review's profile and result — intern/inspector/auditor, or skipped; in draft mode, state that change review was skipped) with a clickable `file://` link to the review report when one exists, per LINKS.
 - Explain the recommendation and any non-trivial trade-off, risk, or open question in plain, everyday language without jargon:
   - State what the problem or choice is and why it matters.
   - If a trade-off or mechanism is complex, explain it step by step with a short concrete example so the owner understands it at a glance without opening the report.

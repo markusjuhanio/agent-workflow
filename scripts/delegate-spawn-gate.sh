@@ -62,7 +62,7 @@ def reviewish(content):
 def is_review_profile(p):
     p = str(p or "")
     return (p == "review" or p.startswith("review-") or p.endswith("-review")
-            or p in ("inspector", "auditor"))
+            or p in ("inspector", "auditor", "intern"))
 
 FILLER = {"task", "chunk", "job", "work", "item", "phase", "part", "step", "batch", "scout", "worker"}
 
